@@ -1,0 +1,12 @@
+{
+  "name": "rubik-3x3",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Ứng dụng web giải Rubik 3x3 (tầng-tầng + CFOP) có hoạt ảnh 3D, chạy trên localhost",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/cube.test.mjs tests/cfop.test.mjs tests/algs.test.mjs",
+    "gen:f2l": "node tools/gen_f2l.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

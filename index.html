@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Giải Rubik 3x3 – tầng-tầng & CFOP</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 30 30%27%3E%3Crect width=%2730%27 height=%2730%27 rx=%275%27 fill=%27%23111%27/%3E%3Crect x=%273%27 y=%273%27 width=%277%27 height=%277%27 fill=%27%23ffd31a%27/%3E%3Crect x=%2711.5%27 y=%273%27 width=%277%27 height=%277%27 fill=%27%23d62839%27/%3E%3Crect x=%2720%27 y=%273%27 width=%277%27 height=%277%27 fill=%27%2314a05a%27/%3E%3Crect x=%273%27 y=%2711.5%27 width=%277%27 height=%277%27 fill=%27%231f5fd1%27/%3E%3Crect x=%2711.5%27 y=%2711.5%27 width=%277%27 height=%277%27 fill=%27%23fff%27/%3E%3Crect x=%2720%27 y=%2711.5%27 width=%277%27 height=%277%27 fill=%27%23ff7a1a%27/%3E%3Crect x=%273%27 y=%2720%27 width=%277%27 height=%277%27 fill=%27%2314a05a%27/%3E%3Crect x=%2711.5%27 y=%2720%27 width=%277%27 height=%277%27 fill=%27%23ffd31a%27/%3E%3Crect x=%2720%27 y=%2720%27 width=%277%27 height=%277%27 fill=%27%23d62839%27/%3E%3C/svg%3E" />
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div>
+      <h1>Giải Rubik 3x3</h1>
+      <p>Tầng-tầng cho người mới · CFOP nâng cao · hoạt ảnh 3D từng nước</p>
+    </div>
+  </div>
+  <div class="hint-keys">Phím tắt: <kbd>Space</kbd> chạy/dừng · <kbd>←</kbd><kbd>→</kbd> từng nước · <kbd>U</kbd><kbd>R</kbd><kbd>F</kbd><kbd>D</kbd><kbd>L</kbd><kbd>B</kbd> xoay mặt (<kbd>Shift</kbd> = ngược chiều)</div>
+</header>
+
+<main class="layout">
+  <!-- ================= KHU VỰC 3D ================= -->
+  <section class="stage">
+    <div class="toolbar">
+      <div class="tb-group">
+        <button id="btnScramble" title="Xáo trộn ngẫu nhiên 22 nước">🎲 Xáo trộn</button>
+        <button class="ghost" id="btnGoInput" title="Nhập màu khối Rubik thật của bạn">✎ Nhập màu</button>
+        <button class="ghost" id="btnReset" title="Đưa khối về trạng thái đã giải">↺ Khối mới</button>
+      </div>
+      <div class="tb-group method">
+        <span class="tb-label">Giải bằng</span>
+        <div class="seg" id="methodSeg">
+          <button data-method="lbl" class="on" title="7 bước, 8 công thức – dễ học">Tầng-tầng <small>dễ</small></button>
+          <button data-method="cfop" title="Cross → F2L → OLL → PLL – ít nước hơn">CFOP <small>nâng cao</small></button>
+        </div>
+      </div>
+      <button class="primary" id="btnSolve">✨ Giải</button>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <div class="hud" id="hud">
+        <div class="hud-step" id="hudStep"></div>
+        <div class="hud-move" id="hudMove"></div>
+      </div>
+      <div class="view-tools">
+        <label class="chk"><input type="checkbox" id="optLabels" checked /> Tên mặt</label>
+        <button class="ghost sm" id="btnResetView" title="Đưa góc nhìn về mặc định">↺ Góc nhìn</button>
+      </div>
+      <div class="drag-tip">Kéo chuột để xoay góc nhìn · cuộn để phóng to</div>
+    </div>
+
+    <div class="player">
+      <div class="progress-row">
+        <span id="progText" class="prog-text">0 / 0</span>
+        <div class="prog-wrap">
+          <input type="range" id="progress" min="0" max="0" value="0" aria-label="Tiến độ" />
+          <div class="phase-bar" id="phaseBar"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <div class="ctrls">
+          <button class="ctl" id="btnStart" title="Về đầu"><span>⏮</span><small>Đầu</small></button>
+          <button class="ctl" id="btnPrevStep" title="Về đầu bước này / bước trước"><span>⏪</span><small>Bước trước</small></button>
+          <button class="ctl" id="btnPrev" title="Lùi 1 nước (←)"><span>◀</span><small>Lùi</small></button>
+          <button class="ctl play" id="btnPlay" title="Chạy / Dừng (Space)"><span id="playIcon">▶</span><small id="playText">Chạy</small></button>
+          <button class="ctl" id="btnNext" title="Tiến 1 nước (→)"><span>▶</span><small>Tiến</small></button>
+          <button class="ctl" id="btnNextStep" title="Chạy hết bước hiện tại rồi dừng"><span>⏩</span><small>Hết bước</small></button>
+          <button class="ctl" id="btnEnd" title="Tới cuối"><span>⏭</span><small>Cuối</small></button>
+        </div>
+        <div class="speed">
+          <div class="speed-top">
+            <span>Tốc độ</span>
+            <input type="range" id="speed" min="0.25" max="5" step="0.25" value="1" aria-label="Tốc độ" />
+            <b id="speedVal">1×</b>
+          </div>
+          <div class="speed-chips" id="speedChips">
+            <button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="1.5">1.5×</button><button data-s="2">2×</button><button data-s="3">3×</button><button data-s="5">5×</button>
+          </div>
+        </div>
+      </div>
+      <label class="chk plain"><input type="checkbox" id="optPauseStep" checked /> Tự dừng sau mỗi bước nhỏ (để bạn làm theo trên khối thật)</label>
+    </div>
+
+    <details class="manual" open>
+      <summary>Tự xoay để luyện tập <span class="muted">– hoặc bấm phím U R F D L B</span></summary>
+      <div class="manual-grid" id="manualGrid"></div>
+    </details>
+  </section>
+
+  <!-- ================= BẢNG BÊN PHẢI ================= -->
+  <aside class="panel">
+    <nav class="tabs">
+      <button class="tab active" data-tab="solve"><b>①</b> Lời giải</button>
+      <button class="tab" data-tab="input"><b>②</b> Nhập màu</button>
+      <button class="tab" data-tab="guide"><b>③</b> Cơ bản</button>
+      <button class="tab" data-tab="adv"><b>④</b> Nâng cao</button>
+    </nav>
+
+    <!-- ===== TAB LỜI GIẢI ===== -->
+    <div class="tab-body active" id="tab-solve">
+      <div class="card compact">
+        <div class="row">
+          <input type="text" id="scrambleInput" placeholder="Nhập chuỗi xáo trộn, ví dụ: R U R' F2 D' L B2" spellcheck="false" />
+          <button class="ghost" id="btnApplyScramble">Áp dụng</button>
+        </div>
+        <div class="scramble-out" id="scrambleOut"></div>
+        <div class="msg" id="solveMsg"></div>
+      </div>
+      <div class="empty" id="emptyState">
+        <div class="empty-icon">🧩</div>
+        <h3>Chưa có lời giải</h3>
+        <p>1. Bấm <b>🎲 Xáo trộn</b> hoặc <b>✎ Nhập màu</b> khối thật của bạn.<br>2. Chọn phương pháp <b>Tầng-tầng</b> (dễ) hoặc <b>CFOP</b> (nâng cao).<br>3. Bấm <b>✨ Giải</b> rồi <b>▶ Chạy</b> để xem từng nước.</p>
+      </div>
+      <div id="solutionWrap" class="hidden">
+        <div class="card summary" id="summary"></div>
+        <div class="row end"><button class="ghost sm" id="btnExpandAll">Mở tất cả</button><button class="ghost sm" id="btnCollapseAll">Thu gọn</button></div>
+        <div id="steps"></div>
+      </div>
+    </div>
+
+    <!-- ===== TAB NHẬP MÀU ===== -->
+    <div class="tab-body" id="tab-input">
+      <div class="card">
+        <h3>Nhập màu khối Rubik thật của bạn</h3>
+        <ol class="howto">
+          <li>Cầm khối sao cho <b>tâm Vàng ở trên</b>, <b>tâm Xanh lá hướng về phía bạn</b> (tâm Trắng ở dưới, tâm Cam bên phải).</li>
+          <li>Chọn màu ở bảng màu rồi bấm vào ô tương ứng trên sơ đồ (hoặc bấm trực tiếp lên khối 3D).</li>
+          <li>Cách nhìn từng mặt được ghi bên dưới – làm đúng để không bị xoay nhầm.</li>
+        </ol>
+        <div class="palette" id="palette"></div>
+        <div class="net-editor" id="netEditor"></div>
+        <div class="counts" id="counts"></div>
+        <div class="row wrap">
+          <button class="ghost" id="btnClear">Xoá hết (trừ ô tâm)</button>
+          <button class="ghost" id="btnFillSolved">Điền trạng thái đã giải</button>
+          <button class="primary" id="btnCheckSolve">Kiểm tra &amp; giải →</button>
+        </div>
+        <div class="msg" id="inputMsg"></div>
+        <details class="faces-help" open>
+          <summary>Cách nhìn từng mặt khi nhập</summary>
+          <ul>
+            <li><b>Trước (F)</b>: nhìn thẳng, mặt trên ở phía trên.</li>
+            <li><b>Phải (R)</b>: xoay cả khối sang trái 1/4 vòng để mặt phải hướng về bạn, mặt trên vẫn ở trên.</li>
+            <li><b>Sau (B)</b>: xoay cả khối nửa vòng, mặt trên vẫn ở trên.</li>
+            <li><b>Trái (L)</b>: xoay cả khối sang phải 1/4 vòng, mặt trên vẫn ở trên.</li>
+            <li><b>Trên (U)</b>: nhìn từ trên xuống, <b>mặt trước ở phía dưới</b> (gần bạn).</li>
+            <li><b>Dưới (D)</b>: lật khối nhìn mặt dưới, <b>mặt trước ở phía trên</b>.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+
+    <!-- ===== TAB CƠ BẢN ===== -->
+    <div class="tab-body" id="tab-guide">
+      <div class="card">
+        <h3>Ký hiệu nước đi</h3>
+        <p class="muted">Mỗi chữ cái là một mặt. Chữ đơn = xoay 1/4 vòng <b>theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó</b>. Dấu phẩy (<code>'</code>) = ngược chiều. Số <code>2</code> = xoay nửa vòng. Mũi tên trong hình cho biết các ô của <b>mặt trước</b> di chuyển thế nào.</p>
+        <div class="notation" id="notation"></div>
+      </div>
+      <div id="guidePhases"></div>
+    </div>
+
+    <!-- ===== TAB NÂNG CAO ===== -->
+    <div class="tab-body" id="tab-adv">
+      <nav class="subnav" id="advNav">
+        <button data-sec="overview" class="on">Tổng quan</button>
+        <button data-sec="notation">Ký hiệu</button>
+        <button data-sec="lbl">Tầng-tầng</button>
+        <button data-sec="cross">Cross</button>
+        <button data-sec="f2l">F2L <small>41</small></button>
+        <button data-sec="oll">OLL <small>57</small></button>
+        <button data-sec="pll">PLL <small>21</small></button>
+        <button data-sec="tips">Lộ trình &amp; mẹo</button>
+      </nav>
+      <div id="advBody"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

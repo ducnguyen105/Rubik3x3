@@ -29,23 +29,27 @@ let method = 'lbl';
 
 // ================= 3D =================
 const viewport = $('#viewport');
+const canvasWrap = $('#canvasWrap');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.domElement.setAttribute('role', 'img');
 renderer.domElement.setAttribute('aria-label', 'Khối Rubik 3D. Kéo chuột để xoay góc nhìn; dùng các nút bên dưới hoặc phím U R F D L B để xoay lớp.');
-viewport.prepend(renderer.domElement);
+canvasWrap.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-const HOME_CAM = new THREE.Vector3(5.6, 4.1, 7.4);
 const HOME_TARGET = new THREE.Vector3(0, 0.45, 0);
+const HOME_DIR = new THREE.Vector3(5.6, 4.1, 7.4).sub(HOME_TARGET).normalize(); // hướng nhìn mặc định
+const HOME_CAM = new THREE.Vector3(5.6, 4.1, 7.4); // vị trí camera mặc định, được fitHome() cập nhật theo kích thước khung
 camera.position.copy(HOME_CAM);
+let userMoved = false; // người dùng đã tự xoay/phóng → không tự đặt lại camera khi đổi kích thước
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME_TARGET);
 controls.enableDamping = true;
 controls.enablePan = false;
 controls.minDistance = 6;
 controls.maxDistance = 18;
+controls.addEventListener('start', () => { userMoved = true; });
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.6));
 const dl = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -114,15 +118,27 @@ for (const f of Object.keys(FACE_DIR)) {
 function recolor() {
   for (const s of cube.st) stickerMeshes.get(kk(s.p, s.n)).material.color.set(COLORS[s.c]);
 }
+// Đặt khoảng cách camera để cả khối (kể cả nhãn mặt) nằm trọn trong khung ở mọi tỉ lệ khung hình.
+function fitHome(w, h) {
+  const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
+  const need = Math.max(2.9 / tanHalf, 2.55 / (tanHalf * (w / h)));
+  const dist = Math.min(controls.maxDistance - 0.5, Math.max(9, need));
+  HOME_CAM.copy(HOME_TARGET).addScaledVector(HOME_DIR, dist);
+  if (!userMoved) camera.position.copy(HOME_CAM);
+}
+let fitW = 0, fitH = 0;
 function resize() {
-  const w = viewport.clientWidth, h = viewport.clientHeight;
+  const w = canvasWrap.clientWidth, h = canvasWrap.clientHeight;
+  if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  camera.zoom = Math.min(1, camera.aspect / 1.2);
+  camera.zoom = 1;
   camera.updateProjectionMatrix();
+  // chỉ đặt lại khoảng cách khi khung đổi đáng kể, tránh khối "nhích" mỗi lần HUD đổi số dòng
+  if (Math.abs(w - fitW) > 24 || Math.abs(h - fitH) > 24) { fitW = w; fitH = h; fitHome(w, h); }
 }
 window.addEventListener('resize', resize);
-new ResizeObserver(resize).observe(viewport);
+new ResizeObserver(resize).observe(canvasWrap);
 resize();
 (function loop() {
   controls.update();
@@ -162,12 +178,20 @@ function animateMove(m) {
 
 // ================= TIỆN ÍCH =================
 let toastTimer;
-function toast(msg) {
+function toast(msg, action) {
   const t = $('#toast');
   t.textContent = msg;
+  t.classList.toggle('has-action', !!action);
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'sm';
+    b.textContent = action.label;
+    b.onclick = () => { t.classList.remove('show'); action.fn(); };
+    t.append(' ', b);
+  }
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => t.classList.remove('show'), action ? 7000 : 2600); // có nút thì giữ lâu hơn để kịp bấm
 }
 const cn = (c) => COLOR_NAMES[c];
 function setMsg(el, html, kind = '') { el.innerHTML = html; el.className = 'msg ' + kind; }
@@ -445,7 +469,7 @@ function setSpeed(v) {
 $('#speed').oninput = (e) => setSpeed(+e.target.value);
 $('#speedChips').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) setSpeed(+b.dataset.s); });
 $('#optLabels').onchange = (e) => labels.forEach((l) => { l.visible = e.target.checked; });
-$('#btnResetView').onclick = () => { camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); };
+$('#btnResetView').onclick = () => { userMoved = false; camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); };
 
 $('#methodSeg').addEventListener('click', (e) => {
   const b = e.target.closest('[data-method]');
@@ -494,6 +518,7 @@ async function manualMove(m) {
 $('#manualGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) manualMove(b.dataset.m); });
 
 window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && e.target.tagName !== 'INPUT') { e.preventDefault(); undo(); return; }
   if (e.key === 'Enter' && e.target.matches?.('.mv[data-gi]')) { e.preventDefault(); e.target.click(); return; }
   if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
@@ -503,10 +528,40 @@ window.addEventListener('keydown', (e) => {
   else if (/^[udrlfb]$/i.test(k)) manualMove(k.toUpperCase() + (e.shiftKey ? "'" : ''));
 });
 
+// ================= HOÀN TÁC (chỉ trong bộ nhớ, không ghi ra đĩa) =================
+const undoStack = [];
+const UNDO_LIMIT = 40;
+function updateUndoBtn() { $('#btnUndo').disabled = !undoStack.length; }
+function pushUndo() {
+  undoStack.push({ cube: cube.clone(), scrambleOut: $('#scrambleOut').textContent, scrambleIn: $('#scrambleInput').value });
+  if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  updateUndoBtn();
+}
+async function undo() {
+  if (!undoStack.length) return;
+  await stopPlaying();
+  const s = undoStack.pop();
+  clearSolution();
+  cube = s.cube;
+  $('#scrambleOut').textContent = s.scrambleOut;
+  $('#scrambleInput').value = s.scrambleIn;
+  afterCubeChange();
+  updateUndoBtn();
+  toast('Đã hoàn tác');
+}
+// Ghi đè khối: luôn lưu bản trước để Ctrl+Z; chỉ hiện toast "Hoàn tác" khi khối trước chưa ở trạng thái đã giải (tức là có thứ có thể mất).
+function beforeOverwrite(msg) {
+  const hadWork = !cube.isSolved();
+  pushUndo();
+  if (hadWork) toast(msg, { label: 'Hoàn tác', fn: undo });
+}
+$('#btnUndo').onclick = undo;
+
 // trạng thái khối
 function afterCubeChange() { recolor(); refreshEditor(); updatePlayer(); }
 $('#btnScramble').onclick = async () => {
   await stopPlaying();
+  beforeOverwrite('Đã xáo trộn khối');
   clearSolution();
   const sc = randomScramble(22);
   cube = new Cube().apply(sc);
@@ -518,6 +573,7 @@ $('#btnScramble').onclick = async () => {
 };
 $('#btnReset').onclick = async () => {
   await stopPlaying();
+  if (!cube.isSolved()) beforeOverwrite('Đã đưa khối về trạng thái đã giải');
   clearSolution();
   cube = new Cube();
   afterCubeChange();
@@ -528,6 +584,7 @@ $('#btnApplyScramble').onclick = async () => {
   await stopPlaying();
   let moves;
   try { moves = tokenize($('#scrambleInput').value); } catch (e) { setMsg($('#solveMsg'), '⚠ ' + e.message + ' (dùng U D L R F B, M E S, x y z… kèm \' hoặc 2)', 'err'); return; }
+  beforeOverwrite('Đã áp dụng chuỗi xáo trộn');
   clearSolution();
   cube = new Cube().apply(moves);
   afterCubeChange();
@@ -537,6 +594,11 @@ $('#btnApplyScramble').onclick = async () => {
 $('#scrambleInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnApplyScramble').click(); });
 $('#btnSolve').onclick = () => doSolve(false);
 $('#btnGoInput').onclick = () => switchTab('input');
+
+// Trên màn hẹp, mục "Tốc độ & tuỳ chọn" đóng sẵn để thanh điều khiển dính đáy gọn lại.
+const narrowMq = window.matchMedia('(max-width: 1100px)');
+$('#playerMore').open = !narrowMq.matches;
+narrowMq.addEventListener('change', (e) => { $('#playerMore').open = !e.matches; });
 
 // ================= TABS =================
 let advRendered = false;
@@ -575,6 +637,7 @@ function refreshEditor() {
 }
 function paintSticker(s) {
   if (busy) return;
+  if (s.c !== paintColor) pushUndo();
   if (sol) clearSolution();
   s.c = paintColor;
   afterCubeChange();
@@ -584,6 +647,7 @@ $('#netEditor').addEventListener('click', (e) => {
   const b = e.target.closest('.cell');
   if (!b) return;
   const f = b.dataset.f, i = +b.dataset.i;
+  if (cube.getFacelets()[f][i] !== paintColor) pushUndo();
   if (sol) clearSolution();
   cube.setFacelet(f, i, paintColor);
   afterCubeChange();
@@ -591,12 +655,14 @@ $('#netEditor').addEventListener('click', (e) => {
 });
 $('#btnClear').onclick = async () => {
   await stopPlaying();
+  beforeOverwrite('Đã xoá màu (trừ ô tâm)');
   clearSolution();
   for (const s of cube.st) if (s.p.filter((v) => v !== 0).length !== 1) s.c = 'x';
   afterCubeChange();
 };
 $('#btnFillSolved').onclick = async () => {
   await stopPlaying();
+  beforeOverwrite('Đã điền trạng thái đã giải');
   clearSolution();
   const sch = {}; FACES.forEach((f) => { sch[f] = cube.centerColor(f); });
   cube = new Cube(sch);

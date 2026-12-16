@@ -47,11 +47,13 @@
         <div class="hud-step" id="hudStep" aria-live="polite"></div>
         <div class="hud-move" id="hudMove"></div>
       </div>
-      <div class="view-tools">
-        <label class="chk"><input type="checkbox" id="optLabels" checked /> Tên mặt</label>
-        <button class="ghost sm" id="btnResetView" title="Đưa góc nhìn về mặc định">↺ Góc nhìn</button>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="view-tools">
+          <label class="chk"><input type="checkbox" id="optLabels" checked /> Tên mặt</label>
+          <button class="ghost sm" id="btnResetView" title="Đưa góc nhìn về mặc định">↺ Góc nhìn</button>
+        </div>
+        <div class="drag-tip">Kéo chuột để xoay góc nhìn · cuộn để phóng to</div>
       </div>
-      <div class="drag-tip">Kéo chuột để xoay góc nhìn · cuộn để phóng to</div>
     </div>
 
     <div class="player">
@@ -72,6 +74,11 @@
           <button class="ctl" id="btnNextStep" title="Chạy hết bước hiện tại rồi dừng"><span>⏩</span><small>Hết bước</small></button>
           <button class="ctl" id="btnEnd" title="Tới cuối"><span>⏭</span><small>Cuối</small></button>
         </div>
+      </div>
+      <details class="player-more" id="playerMore" open>
+        <summary>Tốc độ &amp; tuỳ chọn</summary>
+        <div class="more-body">
+        <label class="chk plain"><input type="checkbox" id="optPauseStep" checked /> Tự dừng sau mỗi bước nhỏ (để bạn làm theo trên khối thật)</label>
         <div class="speed">
           <div class="speed-top">
             <span>Tốc độ</span>
@@ -82,8 +89,8 @@
             <button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="1.5">1.5×</button><button data-s="2">2×</button><button data-s="3">3×</button><button data-s="5">5×</button>
           </div>
         </div>
-      </div>
-      <label class="chk plain"><input type="checkbox" id="optPauseStep" checked /> Tự dừng sau mỗi bước nhỏ (để bạn làm theo trên khối thật)</label>
+        </div>
+      </details>
     </div>
 
     <details class="manual" open>
@@ -136,6 +143,7 @@
         <div class="net-editor" id="netEditor"></div>
         <div class="counts" id="counts"></div>
         <div class="row wrap">
+          <button class="ghost" id="btnUndo" disabled title="Hoàn tác thao tác trước (Ctrl+Z)">↶ Hoàn tác</button>
           <button class="ghost" id="btnClear">Xoá hết (trừ ô tâm)</button>
           <button class="ghost" id="btnFillSolved">Điền trạng thái đã giải</button>
           <button class="primary" id="btnCheckSolve">Kiểm tra &amp; giải →</button>

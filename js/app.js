@@ -412,10 +412,10 @@ export async function runDemo({ state, moves, title, desc, formula, pic = 'iso-t
   recolor(); refreshEditor();
   setSolution(steps || [{ phase: 1, title, desc, moves: tokenize(moves), formula, front, pic, piece }], cube,
     { method: 'demo', label: 'Minh hoạ', phases: [null, { name: 'Minh hoạ công thức', short: 'Minh hoạ' }], colors: [null, '#8f7bff'] });
-  setMsg($('#solveMsg'), 'Đang minh hoạ công thức. Bấm <b>🎲 Xáo trộn</b> hoặc <b>↺ Khối mới</b> để quay lại.', 'ok');
-  toast('Minh hoạ: ' + title);
+  setMsg($('#solveMsg'), 'Đã nạp công thức để minh hoạ. Bấm <b>▶ Chạy</b> để xem khối xoay. Bấm <b>🎲 Xáo trộn</b> hoặc <b>↺ Khối mới</b> để quay lại.', 'ok');
+  toast('Đã nạp: ' + title + ' – bấm ▶ Chạy để xem');
   if (window.innerWidth < 1100) viewport.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  play();
+  // Không tự chạy: dừng ở trạng thái ban đầu để người dùng nhìn khối trước, rồi tự bấm ▶ Chạy.
 }
 
 // ================= ĐIỀU KHIỂN =================

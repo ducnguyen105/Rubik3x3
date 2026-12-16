@@ -6,6 +6,7 @@ import { isoSVG, topSVG, moveIconSVG, moveDesc, viewFor, permArrows } from './re
 import { F2L, F2L_GROUPS } from './algs_f2l.js';
 import { OLL, OLL_GROUPS, OCLL_NAMES, EO_2LOOK, PLL, PLL_GROUPS, PLL_2LOOK } from './algs_ll.js';
 import { solveCFOP } from './cfop.js';
+import { ic } from './icons.js';
 
 const LS_KEY = 'rubik-learned-v1';
 let learned = new Set();
@@ -27,7 +28,7 @@ function caseCard({ id, name, alg, pic, tags = [], demo }) {
     <div>
       <div class="cname">${name}${tags.map((t) => `<span class="tag ${t.alt ? 'alt' : ''}">${t.text}</span>`).join('')}</div>
       <div class="calg">${alg}</div>
-      <div class="cbtns"><button data-play="${id}">▶ Xem 3D</button><button class="lrn ${on ? 'on' : ''}" data-learn="${id}">${on ? '✓ Đã thuộc' : '☐ Đã thuộc'}</button></div>
+      <div class="cbtns"><button class="ghost" data-play="${id}">${ic('play', 'solid')}Xem 3D</button><button class="lrn ${on ? 'on' : ''}" data-learn="${id}">${ic(on ? 'check-square' : 'square')}Đã thuộc</button></div>
     </div></div>`;
 }
 const progress = (prefix, total) => {
@@ -77,7 +78,7 @@ function secNotation() {
 function secLBL() {
   const rows = [
     ['1. Dấu cộng mặt dưới', 'Trực giác', "F2 · U' R' F R", 'Đưa từng cạnh trắng lên trên, xoay U cho trùng tâm, rồi hạ xuống.'],
-    ['2. Góc tầng 1', 'R U R\' U\' (lặp)', "R U R' U' · R U R'", 'Đặt góc ở trên khe, lặp lại "sexy move" 1/3/5 lần.'],
+    ['2. Góc tầng 1', 'R U R\' U\' (lặp)', "R U R' U' · R U R'", 'Đặt góc ở trên khe, lặp lại công thức này 1, 3 hoặc 5 lần.'],
     ['3. Cạnh tầng 2', 'Chèn trái/phải', "U R U' R' U' F' U F · U' L' U L U F U' F'", 'Tạo hình chữ T ngược, chèn về phía tâm cùng màu.'],
     ['4. Dấu cộng vàng', 'OLL đơn giản', "F R U R' U' F'", 'Chấm → chữ L → đường thẳng → dấu cộng.'],
     ['5. Mặt vàng', 'Sune', "R U R' U R U2 R'", 'Đặt góc theo quy tắc, lặp Sune.'],
@@ -109,7 +110,7 @@ function secCross() {
     <li>Tập dần <b>"trung lập màu"</b> (color neutral): giải cross bằng nhiều màu khác nhau để luôn chọn được cross ngắn nhất.</li>
   </ul>
   <div class="callout">Ví dụ thực tế: bấm nút bên dưới để app xáo trộn ngẫu nhiên và chỉ minh hoạ phần Cross.</div>
-  <button class="primary" data-cross-demo="1">▶ Xem một ví dụ Cross</button></div>`;
+  <button class="primary" data-cross-demo="1">${ic('play', 'solid')}Xem một ví dụ Cross</button></div>`;
 }
 
 function secF2L() {
@@ -205,7 +206,7 @@ function secTips() {
     <li><b>Finger tricks:</b> <code>R U R' U'</code> nên làm bằng cổ tay phải + ngón trỏ đẩy <code>U</code>, không đổi cách cầm. <code>U'</code> dùng ngón trỏ tay trái kéo.</li>
     <li><b>Look-ahead (nhìn trước):</b> trong lúc lắp cặp F2L hiện tại, mắt đã tìm cặp tiếp theo. Giải chậm mà không dừng nhanh hơn giải nhanh mà dừng lâu.</li>
     <li><b>Hạn chế xoay cả khối</b> (<code>y</code>, <code>x</code>) – mỗi lần xoay tốn thời gian và làm mất dấu các mảnh.</li>
-    <li><b>Học công thức bằng cơ tay:</b> làm chậm 10 lần đúng, rồi tăng tốc. Dùng nút <b>✓ Đã thuộc</b> trên mỗi thẻ để theo dõi tiến độ (được lưu trên trình duyệt của bạn).</li>
+    <li><b>Học công thức bằng cơ tay:</b> làm chậm 10 lần đúng, rồi tăng tốc. Dùng nút <b>Đã thuộc</b> trên mỗi thẻ để theo dõi tiến độ (được lưu trên trình duyệt của bạn).</li>
     <li><b>Quan sát 15 giây:</b> theo luật thi đấu WCA, bạn có 15 giây xem khối trước khi giải – tập dùng thời gian này để lên kế hoạch cho toàn bộ cross.</li>
     <li><b>Dùng app này:</b> chọn CFOP và giải khối của bạn để xem các trường hợp xuất hiện trong thực tế; đặt tốc độ 0.5× để quan sát kỹ từng nước.</li>
   </ul></div>`;
@@ -243,7 +244,7 @@ export function renderAdvanced(root, context) {
       saveLearned();
       const on = learned.has(id);
       lb.classList.toggle('on', on);
-      lb.textContent = on ? '✓ Đã thuộc' : '☐ Đã thuộc';
+      lb.innerHTML = ic(on ? 'check-square' : 'square') + 'Đã thuộc';
       lb.closest('.case').classList.toggle('learned', on);
       root.querySelectorAll('[data-prog]').forEach((p) => {
         const pre = p.dataset.prog;

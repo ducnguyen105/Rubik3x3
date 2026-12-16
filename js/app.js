@@ -8,6 +8,7 @@ import {
 import { solveCFOP, CFOP_PHASES } from './cfop.js';
 import { isoSVG, topSVG, moveIconSVG, moveDesc, viewFor, NET_LAYOUT, permArrows } from './render2d.js';
 import { renderAdvanced } from './adv.js';
+import { ic } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
 const METHOD = {
@@ -29,21 +30,27 @@ let method = 'lbl';
 
 // ================= 3D =================
 const viewport = $('#viewport');
+const canvasWrap = $('#canvasWrap');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-viewport.prepend(renderer.domElement);
+renderer.domElement.setAttribute('role', 'img');
+renderer.domElement.setAttribute('aria-label', 'Khối Rubik 3D. Kéo chuột để xoay góc nhìn; dùng các nút bên dưới hoặc phím U R F D L B để xoay lớp.');
+canvasWrap.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-const HOME_CAM = new THREE.Vector3(5.6, 4.1, 7.4);
 const HOME_TARGET = new THREE.Vector3(0, 0.45, 0);
+const HOME_DIR = new THREE.Vector3(5.6, 4.1, 7.4).sub(HOME_TARGET).normalize(); // hướng nhìn mặc định
+const HOME_CAM = new THREE.Vector3(5.6, 4.1, 7.4); // vị trí camera mặc định, được fitHome() cập nhật theo kích thước khung
 camera.position.copy(HOME_CAM);
+let userMoved = false; // người dùng đã tự xoay/phóng → không tự đặt lại camera khi đổi kích thước
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(HOME_TARGET);
 controls.enableDamping = true;
 controls.enablePan = false;
 controls.minDistance = 6;
 controls.maxDistance = 18;
+controls.addEventListener('start', () => { userMoved = true; });
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.6));
 const dl = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -112,15 +119,27 @@ for (const f of Object.keys(FACE_DIR)) {
 function recolor() {
   for (const s of cube.st) stickerMeshes.get(kk(s.p, s.n)).material.color.set(COLORS[s.c]);
 }
+// Đặt khoảng cách camera để cả khối (kể cả nhãn mặt) nằm trọn trong khung ở mọi tỉ lệ khung hình.
+function fitHome(w, h) {
+  const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
+  const need = Math.max(2.9 / tanHalf, 2.55 / (tanHalf * (w / h)));
+  const dist = Math.min(controls.maxDistance - 0.5, Math.max(9, need));
+  HOME_CAM.copy(HOME_TARGET).addScaledVector(HOME_DIR, dist);
+  if (!userMoved) camera.position.copy(HOME_CAM);
+}
+let fitW = 0, fitH = 0;
 function resize() {
-  const w = viewport.clientWidth, h = viewport.clientHeight;
+  const w = canvasWrap.clientWidth, h = canvasWrap.clientHeight;
+  if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  camera.zoom = Math.min(1, camera.aspect / 1.2);
+  camera.zoom = 1;
   camera.updateProjectionMatrix();
+  // chỉ đặt lại khoảng cách khi khung đổi đáng kể, tránh khối "nhích" mỗi lần HUD đổi số dòng
+  if (Math.abs(w - fitW) > 24 || Math.abs(h - fitH) > 24) { fitW = w; fitH = h; fitHome(w, h); }
 }
 window.addEventListener('resize', resize);
-new ResizeObserver(resize).observe(viewport);
+new ResizeObserver(resize).observe(canvasWrap);
 resize();
 (function loop() {
   controls.update();
@@ -128,6 +147,8 @@ resize();
   requestAnimationFrame(loop);
 })();
 
+// Người dùng bật "giảm chuyển động" trong hệ điều hành → xoay tức thì (vẫn đi từng nước một).
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 function animateMove(m) {
   const run = new Promise((resolve) => {
@@ -138,7 +159,7 @@ function animateMove(m) {
     root.add(pivot);
     const layer = cubies.filter((c) => layers.includes(c.home[ax]));
     layer.forEach((c) => pivot.attach(c.g));
-    const dur = ((turns === 2 ? 520 : 360) * (layers.length === 3 ? 1.15 : 1)) / speed;
+    const dur = reduceMotion.matches ? 1 : ((turns === 2 ? 520 : 360) * (layers.length === 3 ? 1.15 : 1)) / speed;
     const t0 = performance.now();
     function step(now) {
       const t = Math.min(1, (now - t0) / dur);
@@ -158,17 +179,25 @@ function animateMove(m) {
 
 // ================= TIỆN ÍCH =================
 let toastTimer;
-function toast(msg) {
+function toast(msg, action) {
   const t = $('#toast');
   t.textContent = msg;
+  t.classList.toggle('has-action', !!action);
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'sm';
+    b.textContent = action.label;
+    b.onclick = () => { t.classList.remove('show'); action.fn(); };
+    t.append(' ', b);
+  }
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => t.classList.remove('show'), action ? 7000 : 2600); // có nút thì giữ lâu hơn để kịp bấm
 }
 const cn = (c) => COLOR_NAMES[c];
 function setMsg(el, html, kind = '') { el.innerHTML = html; el.className = 'msg ' + kind; }
 export function chip(m, gi, size = 34) {
-  return `<span class="mv" ${gi != null ? `data-gi="${gi}"` : ''} title="${moveDesc(m)}">${moveIconSVG(m, size)}<b>${m}</b></span>`;
+  return `<span class="mv" ${gi != null ? `data-gi="${gi}" tabindex="0" role="button"` : ''} title="${moveDesc(m)}">${moveIconSVG(m, size)}<b>${m}</b></span>`;
 }
 
 // ================= HÌNH MINH HOẠ BƯỚC =================
@@ -257,7 +286,7 @@ function renderSolution() {
     const g0 = sol.stepStart[i];
     const showAbs = st.formula && st.front && st.front !== 'F';
     html += `<div class="step" id="step-${i}" data-step="${i}">
-      <div class="step-head"><span class="num">${i + 1}</span><h4>${st.title}</h4><button class="sm ghost" data-jump="${i}">▶ Xem</button></div>
+      <div class="step-head"><span class="num">${i + 1}</span><h4>${st.title}</h4><button class="sm ghost" data-jump="${i}">${ic('play', 'solid')}Xem</button></div>
       <div class="step-body">
         <div class="pics">${stepPics(st, sol.before[i], sol.after[i])}</div>
         <div class="step-text">
@@ -280,15 +309,15 @@ function updatePlayer(scroll = false) {
   const prog = $('#progress');
   prog.max = N; prog.value = pos;
   $('#progText').textContent = `${pos} / ${N}`;
-  $('#playIcon').textContent = playing ? '⏸' : '▶';
+  $('#playIcon').innerHTML = ic(playing ? 'pause' : 'play', 'solid');
   $('#playText').textContent = playing ? 'Dừng' : 'Chạy';
   const hudStep = $('#hudStep'), hudMove = $('#hudMove');
   if (!sol) {
     hudMove.innerHTML = '';
     hudMove.classList.remove('done');
     hudStep.innerHTML = cube.isSolved()
-      ? 'Khối đang ở trạng thái <b>đã giải</b>. Bấm <b>🎲 Xáo trộn</b> hoặc <b>✎ Nhập màu</b> khối thật của bạn.'
-      : 'Chọn phương pháp rồi bấm <b>✨ Giải</b> để xem lời giải từng bước.';
+      ? 'Khối đang ở trạng thái <b>đã giải</b>.'
+      : 'Đã có khối cần giải – chọn phương pháp rồi bấm <b>Giải</b>.';
     return;
   }
   if (pos >= N) {
@@ -297,7 +326,7 @@ function updatePlayer(scroll = false) {
       ? `<span class="ph">Hoàn thành!</span> Khối Rubik đã được giải trong <b>${N}</b> nước.`
       : `<span class="ph">Đã làm xong công thức</span> (${N} nước).`;
     hudMove.classList.add('done');
-    hudMove.innerHTML = solvedNow ? '<span class="big">🎉 Đã giải xong</span>' : '<span class="big">✔ Xong công thức</span>';
+    hudMove.innerHTML = solvedNow ? `<span class="big">${ic('check-circle')}Đã giải xong</span>` : `<span class="big">${ic('check-circle')}Xong công thức</span>`;
   } else {
     const cur = sol.flat[pos], st = sol.steps[cur.step];
     const k = pos - sol.stepStart[cur.step];
@@ -317,12 +346,12 @@ function updatePlayer(scroll = false) {
     el.classList.toggle('finished', i < curStep);
   });
   const curPhase = pos < N ? sol.steps[curStep].phase : null;
-  document.querySelectorAll('details.phase').forEach((d) => {
+  document.querySelectorAll('#steps details.phase').forEach((d) => {
     const p = +d.dataset.phase;
     d.classList.toggle('cur', p === curPhase);
     const stepsOf = sol.steps.map((s, i) => [s, i]).filter(([s]) => s.phase === p);
     const done = stepsOf.every(([, i]) => i < curStep);
-    d.querySelector('.pdone').textContent = done ? '✔ xong' : '';
+    d.querySelector('.pdone').innerHTML = done ? ic('check') + 'xong' : '';
   });
   if (curStep !== lastStepShown) {
     const el = document.getElementById('step-' + curStep);
@@ -360,7 +389,7 @@ async function jumpTo(i) {
   updatePlayer(true);
 }
 async function play(untilStepEnd = false) {
-  if (!sol) { toast('Chưa có lời giải – bấm ✨ Giải trước.'); return; }
+  if (!sol) { toast('Chưa có lời giải – bấm Giải trước.'); return; }
   if (playing) { await stopPlaying(); return; }
   if (pos >= sol.flat.length) await jumpTo(0);
   playing = true;
@@ -388,19 +417,19 @@ async function doSolve(fromInputTab = false) {
   await stopPlaying();
   const msgEl = fromInputTab ? $('#inputMsg') : $('#solveMsg');
   const err = validate(cube);
-  if (err) { setMsg(msgEl, '⚠ ' + err, 'err'); if (!fromInputTab) switchTab('solve'); return; }
+  if (err) { setMsg(msgEl, ic('warning') + err, 'err'); if (!fromInputTab) switchTab('solve'); return; }
   if (cube.isSolved()) { setMsg(msgEl, 'Khối đã ở trạng thái giải xong – hãy xáo trộn trước nhé.', 'ok'); switchTab(fromInputTab ? 'input' : 'solve'); return; }
   try {
     const steps = method === 'cfop' ? solveCFOP(cube) : solve(cube);
     const M = METHOD[method];
     setSolution(steps, cube, { method, label: M.name, phases: M.phases, colors: M.colors });
-    setMsg($('#solveMsg'), `✔ Lời giải ${M.name}: <b>${sol.flat.length} nước</b>, ${M.phases.length - 1} giai đoạn. Bấm <b>▶ Chạy</b> để xem hoạt ảnh.`, 'ok');
+    setMsg($('#solveMsg'), `${ic('check')}Lời giải ${M.name}: <b>${sol.flat.length} nước</b>, ${M.phases.length - 1} giai đoạn. Bấm <b>Chạy</b> để xem hoạt ảnh.`, 'ok');
     setMsg($('#inputMsg'), '');
     switchTab('solve');
     $('#tab-solve').scrollTop = 0;
   } catch (e) {
-    if (e instanceof SolveError) setMsg(msgEl, '⚠ ' + e.message, 'err');
-    else { console.error(e); setMsg(msgEl, '⚠ Lỗi không mong muốn: ' + e.message, 'err'); }
+    if (e instanceof SolveError) setMsg(msgEl, ic('warning') + e.message, 'err');
+    else { console.error(e); setMsg(msgEl, ic('warning') + 'Lỗi không mong muốn: ' + e.message, 'err'); }
     switchTab(fromInputTab ? 'input' : 'solve');
   }
 }
@@ -412,8 +441,8 @@ export async function runDemo({ state, moves, title, desc, formula, pic = 'iso-t
   recolor(); refreshEditor();
   setSolution(steps || [{ phase: 1, title, desc, moves: tokenize(moves), formula, front, pic, piece }], cube,
     { method: 'demo', label: 'Minh hoạ', phases: [null, { name: 'Minh hoạ công thức', short: 'Minh hoạ' }], colors: [null, '#8f7bff'] });
-  setMsg($('#solveMsg'), 'Đã nạp công thức để minh hoạ. Bấm <b>▶ Chạy</b> để xem khối xoay. Bấm <b>🎲 Xáo trộn</b> hoặc <b>↺ Khối mới</b> để quay lại.', 'ok');
-  toast('Đã nạp: ' + title + ' – bấm ▶ Chạy để xem');
+  setMsg($('#solveMsg'), 'Đã nạp công thức để minh hoạ. Bấm <b>Chạy</b> để xem khối xoay. Bấm <b>Xáo trộn</b> hoặc <b>Đặt lại</b> để quay lại.', 'ok');
+  toast('Đã nạp: ' + title + ' – bấm Chạy để xem');
   if (window.innerWidth < 1100) viewport.scrollIntoView({ behavior: 'smooth', block: 'start' });
   // Không tự chạy: dừng ở trạng thái ban đầu để người dùng nhìn khối trước, rồi tự bấm ▶ Chạy.
 }
@@ -436,12 +465,10 @@ function setSpeed(v) {
   speed = v;
   $('#speed').value = v;
   $('#speedVal').textContent = v + '×';
-  document.querySelectorAll('#speedChips button').forEach((b) => b.classList.toggle('on', +b.dataset.s === v));
 }
 $('#speed').oninput = (e) => setSpeed(+e.target.value);
-$('#speedChips').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) setSpeed(+b.dataset.s); });
 $('#optLabels').onchange = (e) => labels.forEach((l) => { l.visible = e.target.checked; });
-$('#btnResetView').onclick = () => { camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); };
+$('#btnResetView').onclick = () => { userMoved = false; camera.position.copy(HOME_CAM); controls.target.copy(HOME_TARGET); };
 
 $('#methodSeg').addEventListener('click', (e) => {
   const b = e.target.closest('[data-method]');
@@ -468,8 +495,8 @@ $('#summary').addEventListener('click', (e) => {
   if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   jumpTo(sol.stepStart[sol.steps.findIndex((s) => s.phase === p)]);
 });
-$('#btnExpandAll').onclick = () => document.querySelectorAll('details.phase').forEach((d) => { d.open = true; });
-$('#btnCollapseAll').onclick = () => document.querySelectorAll('details.phase').forEach((d) => { d.open = false; });
+$('#btnExpandAll').onclick = () => document.querySelectorAll('#steps details.phase').forEach((d) => { d.open = true; });
+$('#btnCollapseAll').onclick = () => document.querySelectorAll('#steps details.phase').forEach((d) => { d.open = false; });
 
 // xoay tay
 $('#manualGrid').innerHTML = ['U', 'D', 'R', 'L', 'F', 'B'].map((f) => `<div class="mg-col" data-face="${f}">
@@ -482,7 +509,7 @@ async function manualMove(m) {
   if (playing) await stopPlaying();
   if (busy) return;
   if (sol && pos < sol.flat.length && sol.flat[pos].m === m) { await next(); return; }
-  if (sol) { clearSolution(); toast('Khối đã thay đổi – bấm "✨ Giải" để tính lại lời giải.'); }
+  if (sol) { clearSolution(); toast('Khối đã thay đổi – bấm "Giải" để tính lại lời giải.'); }
   await animateMove(m);
   refreshEditor();
   updatePlayer();
@@ -490,6 +517,8 @@ async function manualMove(m) {
 $('#manualGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) manualMove(b.dataset.m); });
 
 window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && e.target.tagName !== 'INPUT') { e.preventDefault(); undo(); return; }
+  if (e.key === 'Enter' && e.target.matches?.('.mv[data-gi]')) { e.preventDefault(); e.target.click(); return; }
   if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
   if (k === ' ') { e.preventDefault(); play(); }
@@ -498,21 +527,52 @@ window.addEventListener('keydown', (e) => {
   else if (/^[udrlfb]$/i.test(k)) manualMove(k.toUpperCase() + (e.shiftKey ? "'" : ''));
 });
 
+// ================= HOÀN TÁC (chỉ trong bộ nhớ, không ghi ra đĩa) =================
+const undoStack = [];
+const UNDO_LIMIT = 40;
+function updateUndoBtn() { $('#btnUndo').disabled = !undoStack.length; }
+function pushUndo() {
+  undoStack.push({ cube: cube.clone(), scrambleOut: $('#scrambleOut').textContent, scrambleIn: $('#scrambleInput').value });
+  if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  updateUndoBtn();
+}
+async function undo() {
+  if (!undoStack.length) return;
+  await stopPlaying();
+  const s = undoStack.pop();
+  clearSolution();
+  cube = s.cube;
+  $('#scrambleOut').textContent = s.scrambleOut;
+  $('#scrambleInput').value = s.scrambleIn;
+  afterCubeChange();
+  updateUndoBtn();
+  toast('Đã hoàn tác');
+}
+// Ghi đè khối: luôn lưu bản trước để Ctrl+Z; chỉ hiện toast "Hoàn tác" khi khối trước chưa ở trạng thái đã giải (tức là có thứ có thể mất).
+function beforeOverwrite(msg) {
+  const hadWork = !cube.isSolved();
+  pushUndo();
+  if (hadWork) toast(msg, { label: 'Hoàn tác', fn: undo });
+}
+$('#btnUndo').onclick = undo;
+
 // trạng thái khối
 function afterCubeChange() { recolor(); refreshEditor(); updatePlayer(); }
 $('#btnScramble').onclick = async () => {
   await stopPlaying();
+  beforeOverwrite('Đã xáo trộn khối');
   clearSolution();
   const sc = randomScramble(22);
   cube = new Cube().apply(sc);
   afterCubeChange();
   $('#scrambleOut').textContent = 'Xáo trộn: ' + sc.join(' ');
   $('#scrambleInput').value = sc.join(' ');
-  setMsg($('#solveMsg'), 'Đã xáo trộn. Bấm <b>✨ Giải</b> để xem lời giải.');
+  setMsg($('#solveMsg'), 'Đã xáo trộn. Bấm <b>Giải</b> để xem lời giải.');
   switchTab('solve');
 };
 $('#btnReset').onclick = async () => {
   await stopPlaying();
+  if (!cube.isSolved()) beforeOverwrite('Đã đưa khối về trạng thái đã giải');
   clearSolution();
   cube = new Cube();
   afterCubeChange();
@@ -522,7 +582,8 @@ $('#btnReset').onclick = async () => {
 $('#btnApplyScramble').onclick = async () => {
   await stopPlaying();
   let moves;
-  try { moves = tokenize($('#scrambleInput').value); } catch (e) { setMsg($('#solveMsg'), '⚠ ' + e.message + ' (dùng U D L R F B, M E S, x y z… kèm \' hoặc 2)', 'err'); return; }
+  try { moves = tokenize($('#scrambleInput').value); } catch (e) { setMsg($('#solveMsg'), ic('warning') + e.message + ' (dùng U D L R F B, M E S, x y z… kèm \' hoặc 2)', 'err'); return; }
+  beforeOverwrite('Đã áp dụng chuỗi xáo trộn');
   clearSolution();
   cube = new Cube().apply(moves);
   afterCubeChange();
@@ -532,12 +593,21 @@ $('#btnApplyScramble').onclick = async () => {
 $('#scrambleInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnApplyScramble').click(); });
 $('#btnSolve').onclick = () => doSolve(false);
 $('#btnGoInput').onclick = () => switchTab('input');
+$('#emptyState').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (b) $(b.dataset.act === 'scramble' ? '#btnScramble' : '#btnGoInput').click();
+});
+
+// Trên màn hẹp, mục "Tốc độ & tuỳ chọn" đóng sẵn để thanh điều khiển dính đáy gọn lại.
+const narrowMq = window.matchMedia('(max-width: 1100px)');
+$('#playerMore').open = !narrowMq.matches;
+narrowMq.addEventListener('change', (e) => { $('#playerMore').open = !e.matches; });
 
 // ================= TABS =================
 let advRendered = false;
 function switchTab(t) {
   activeTab = t;
-  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b.dataset.tab === t); b.setAttribute('aria-selected', String(b.dataset.tab === t)); });
   document.querySelectorAll('.tab-body').forEach((b) => b.classList.toggle('active', b.id === 'tab-' + t));
   viewport.classList.toggle('painting', t === 'input');
   if (t === 'input') refreshEditor();
@@ -547,9 +617,11 @@ document.querySelectorAll('.tab').forEach((b) => { b.onclick = () => switchTab(b
 
 // ================= NHẬP MÀU =================
 const PAL = ['w', 'y', 'g', 'b', 'r', 'o'];
+const CLETTER = { w: 'T', y: 'V', g: 'XL', b: 'XD', r: 'Đ', o: 'C' }; // chữ cái trên ô màu, giúp người khó phân biệt đỏ/cam, xanh lá/xanh dương
 function renderPalette() {
-  $('#palette').innerHTML = PAL.map((c) => `<div class="swatch-wrap"><button class="swatch ${c === paintColor ? 'active' : ''}" data-c="${c}" style="background:${COLORS[c]}" title="${cn(c)}"></button>${cn(c)}</div>`).join('');
+  $('#palette').innerHTML = PAL.map((c) => `<div class="swatch-wrap"><button class="swatch ${c === paintColor ? 'active' : ''}" data-c="${c}" style="background:${COLORS[c]}" title="${cn(c)}" aria-label="Màu ${cn(c)}" aria-pressed="${c === paintColor}"></button>${cn(c)}</div>`).join('');
 }
+$('#optLetters').onchange = (e) => $('#netEditor').classList.toggle('letters', e.target.checked);
 $('#palette').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { paintColor = b.dataset.c; renderPalette(); } });
 function refreshEditor() {
   refreshManualDots();
@@ -559,7 +631,7 @@ function refreshEditor() {
   for (const f of FACES) {
     const [gx, gy] = NET_LAYOUT[f];
     html += `<div class="net-face" style="grid-column:${gx + 1};grid-row:${gy + 1}"><span class="flabel">${f} · ${FACE_VI[f]}</span>`;
-    fl[f].forEach((c, i) => { html += `<button class="cell ${i === 4 ? 'center' : ''}" data-f="${f}" data-i="${i}" style="background:${COLORS[c]}" title="${f}${i + 1}"></button>`; });
+    fl[f].forEach((c, i) => { html += `<button class="cell ${i === 4 ? 'center' : ''}" data-f="${f}" data-i="${i}" data-c="${c}" data-l="${CLETTER[c] || '?'}" style="background:${COLORS[c]}" title="${f}${i + 1}" aria-label="Mặt ${FACE_VI[f]}, ô ${i + 1}: ${i === 4 ? 'tâm ' : ''}${cn(c)}"></button>`; });
     html += '</div>';
   }
   $('#netEditor').innerHTML = html;
@@ -570,6 +642,7 @@ function refreshEditor() {
 }
 function paintSticker(s) {
   if (busy) return;
+  if (s.c !== paintColor) pushUndo();
   if (sol) clearSolution();
   s.c = paintColor;
   afterCubeChange();
@@ -579,6 +652,7 @@ $('#netEditor').addEventListener('click', (e) => {
   const b = e.target.closest('.cell');
   if (!b) return;
   const f = b.dataset.f, i = +b.dataset.i;
+  if (cube.getFacelets()[f][i] !== paintColor) pushUndo();
   if (sol) clearSolution();
   cube.setFacelet(f, i, paintColor);
   afterCubeChange();
@@ -586,12 +660,14 @@ $('#netEditor').addEventListener('click', (e) => {
 });
 $('#btnClear').onclick = async () => {
   await stopPlaying();
+  beforeOverwrite('Đã xoá màu (trừ ô tâm)');
   clearSolution();
   for (const s of cube.st) if (s.p.filter((v) => v !== 0).length !== 1) s.c = 'x';
   afterCubeChange();
 };
 $('#btnFillSolved').onclick = async () => {
   await stopPlaying();
+  beforeOverwrite('Đã điền trạng thái đã giải');
   clearSolution();
   const sch = {}; FACES.forEach((f) => { sch[f] = cube.centerColor(f); });
   cube = new Cube(sch);
@@ -615,10 +691,12 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 
 // ================= TAB ③ CƠ BẢN (tầng-tầng) =================
 function renderNotation() {
-  const ms = ['R', "R'", 'L', "L'", 'U', "U'", 'D', "D'", 'F', "F'", 'B', "B'"];
-  $('#notation').innerHTML = ms.map((m) => `<div class="note-item">${moveIconSVG(m, 46)}<b>${m}</b><span>${moveDesc(m)}</span></div>`).join('')
-    + `<div class="note-item">${moveIconSVG('R2', 46)}<b>R2</b><span>Xoay mặt Phải nửa vòng (180°) – chiều nào cũng được.</span></div>
-       <div class="note-item">${moveIconSVG('U2', 46)}<b>U2</b><span>Xoay mặt Trên nửa vòng (180°).</span></div>`;
+  const cell = (m) => `<td><span class="nt-cell" title="${moveDesc(m)}">${moveIconSVG(m, 40)}<b>${m}</b></span></td>`;
+  $('#notation').innerHTML = `<table class="ntbl">
+    <caption class="sr-only">Ký hiệu nước đi: mỗi mặt có ba kiểu xoay</caption>
+    <thead><tr><th scope="col">Mặt</th><th scope="col">Thuận chiều kim đồng hồ</th><th scope="col">Ngược chiều (dấu ')</th><th scope="col">Nửa vòng (số 2)</th></tr></thead>
+    <tbody>${['R', 'L', 'U', 'D', 'F', 'B'].map((f) => `<tr><th scope="row">${f}<span>${FACE_VI[f]}</span></th>${cell(f)}${cell(f + "'")}${cell(f + '2')}</tr>`).join('')}</tbody>
+  </table>`;
 }
 function harvestExamples() {
   const want = {
@@ -652,7 +730,7 @@ const GUIDE = [
     ] },
   { phase: 2, intro: 'Mục tiêu: lắp 4 góc trắng để tầng 1 hoàn chỉnh. Đưa góc lên tầng trên, xoay U cho góc nằm ngay phía trên chỗ của nó (trên-phải-trước), rồi lặp lại R U R\' U\' đến khi góc vào đúng (tối đa 5 lần).',
     algs: [
-      { name: 'Lắp góc ("sexy move")', alg: ALGS.sexy, desc: 'Góc ở trên-phải-trước. Lặp lại công thức 1, 3 hoặc 5 lần tuỳ hướng của màu trắng.', view: 'bottom' },
+      { name: "Lắp góc: lặp R U R' U'", alg: ALGS.sexy, desc: 'Góc ở trên-phải-trước. Lặp lại công thức 1, 3 hoặc 5 lần tuỳ hướng của màu trắng.', view: 'bottom' },
       { name: 'Đẩy góc sai ra khỏi tầng dưới', alg: ALGS.cornerOut, desc: 'Nếu góc nằm sai ở tầng dưới (ở vị trí dưới-phải-trước), làm công thức này để đưa nó lên tầng trên.', view: 'bottom', setup: "R U R' U' R U R' U'" },
     ] },
   { phase: 3, intro: 'Mục tiêu: lắp 4 cạnh tầng giữa. Tìm một cạnh ở tầng trên không có màu vàng, xoay U để màu mặt bên của nó trùng tâm (thành hình chữ T ngược), rồi xem màu trên đỉnh trùng tâm bên phải hay bên trái.',
@@ -685,9 +763,10 @@ function renderGuide() {
   const ex = harvestExamples();
   const colors = METHOD.lbl.colors;
   let html = '';
-  for (const g of GUIDE) {
-    html += `<div class="card"><div class="phase-head" style="margin-top:0"><span class="pn" style="background:${colors[g.phase]}">Bước ${g.phase}</span><h3>${PHASES[g.phase].name}</h3></div>
-      <p class="muted" style="margin:0 0 4px;line-height:1.5">${g.intro}</p>`;
+  GUIDE.forEach((g, gi) => {
+    html += `<details class="phase" ${gi === 0 ? 'open' : ''}>
+      <summary><span class="pn" style="background:${colors[g.phase]}">Bước ${g.phase}</span><h3>${PHASES[g.phase].name}</h3><span class="cnt">${g.algs.length} công thức</span></summary>
+      <p class="phase-goal">${g.intro}</p>`;
     for (const a of g.algs) {
       let state, moves, front = 'F', pic, picType;
       if (a.ex && ex[a.ex]) {
@@ -702,16 +781,20 @@ function renderGuide() {
       }
       const id = demos.length;
       demos.push({ state, moves, title: a.name, desc: a.desc, formula: a.alg, front, pic: picType });
-      html += `<div class="g-alg"><div>${pic}</div><div>
-        <h4>${a.name}</h4><div class="alg">${a.alg}</div>
-        <div class="icons">${tokenize(a.alg).map((m) => chip(m)).join('')}</div>
+      const seq = tokenize(a.alg);
+      html += `<div class="g-alg"><div class="gpic" role="img" aria-label="Hình khối trước khi làm: ${a.name}">${pic}</div><div>
+        <h4>${a.name}</h4>
+        <div class="formula"><div class="lbl">Công thức</div><div class="alg">${a.alg}</div></div>
+        ${seq.length > 1 ? `<div class="moves"><div class="lbl">Các nước xoay</div>${seq.map((m) => chip(m)).join('')}</div>` : ''}
         <p>${a.desc}</p>
-        <button class="sm" data-demo="${id}">▶ Xem hoạt ảnh 3D</button></div></div>`;
+        <div class="cbtns"><button class="ghost" data-demo="${id}">${ic('play', 'solid')}Xem 3D</button></div></div></div>`;
     }
-    html += '</div>';
-  }
+    html += '</details>';
+  });
   $('#guidePhases').innerHTML = html;
 }
+$('#btnGuideExpand').onclick = () => document.querySelectorAll('#tab-guide details.phase').forEach((d) => { d.open = true; });
+$('#btnGuideCollapse').onclick = () => document.querySelectorAll('#tab-guide details.phase').forEach((d) => { d.open = false; });
 $('#guidePhases').addEventListener('click', (e) => {
   const b = e.target.closest('[data-demo]');
   if (b) runDemo(demos[+b.dataset.demo]);

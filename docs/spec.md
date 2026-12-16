@@ -89,7 +89,7 @@ Không có HTTP API. Các hàm chính:
 | cfop.js | `solveCFOP(cube) → Step[]` | Gọi `solve()` để kiểm tra và lấy Cross; F2L chọn tham lam (khe + trường hợp + AUF ngắn nhất); OLL/PLL dò 57×4 và 21×4×4 |
 | cube.js | `translate(alg, front)` | Đổi công thức viết cho F sang mặt trước khác (chỉ dùng cho URFDLB) |
 | render2d.js | `isoSVG`, `topSVG`, `permArrows`, `moveIconSVG`, `moveDesc`, `viewFor` | Vẽ hình |
-| app.js | `runDemo({state, moves|steps, …})` | Tạo lời giải "minh hoạ" rồi tự chạy (dùng ở tab ③ ④) |
+| app.js | `runDemo({state, moves|steps, …})` | Nạp lời giải "minh hoạ" và dừng ở trạng thái ban đầu, người dùng bấm ▶ Chạy mới xoay (dùng ở tab ③ ④) |
 | adv.js | `renderAdvanced(root, {runDemo, chip, getCube})` | Dựng tab ④ |
 
 **Luồng giải:** Xáo trộn / nhập màu / nhập chuỗi → `✨ Giải` → `validate` → `solve` hoặc `solveCFOP` → `buildSolution` (tính sẵn trạng thái trước/sau từng bước) → `renderSolution` (accordion theo giai đoạn) → player.

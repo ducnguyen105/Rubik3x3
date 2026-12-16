@@ -27,7 +27,7 @@ Sau đó mở trình duyệt tới **http://localhost:5173**.
 2. Bấm **✨ Giải khối Rubik**.
 3. Bấm ▶ để xem hoạt ảnh. Mặc định sẽ tự dừng sau mỗi bước nhỏ để bạn làm theo trên khối thật.
    Bấm vào một nước đi bất kỳ trong danh sách để nhảy tới đó.
-4. Tab ③ **Cơ bản**: ký hiệu nước đi và toàn bộ công thức tầng-tầng, mỗi công thức có nút **Xem hoạt ảnh 3D**.
+4. Tab ③ **Cơ bản**: ký hiệu nước đi và toàn bộ công thức tầng-tầng, mỗi công thức có nút **Xem hoạt ảnh 3D** (nạp công thức lên khối, bấm **▶ Chạy** mới xoay).
 5. Tab ④ **Nâng cao**: tổng quan tầng-tầng vs CFOP, ký hiệu nâng cao (r, M, x, y…), Cross, **41 F2L, 57 OLL, 21 PLL**
    (lọc riêng bộ "2 lần" / 4LLL), lộ trình học và mẹo. Nút **✓ Đã thuộc** lưu tiến độ trên trình duyệt.
 6. Thanh công cụ **Giải bằng: Tầng-tầng / CFOP** – chọn CFOP để xem lời giải ghi rõ "F2L #…", "OLL …", "PLL …".

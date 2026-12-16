@@ -12,6 +12,30 @@
 </script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Sprite icon: nét 2px, bo tròn, màu theo currentColor. Icon đặc (transport) dùng class "solid" ở nơi chèn. -->
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.5" cy="8.5" r="1.4"/><circle cx="15.5" cy="8.5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="8.5" cy="15.5" r="1.4"/><circle cx="15.5" cy="15.5" r="1.4"/></g></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 12l8.5-4.7M12 12v9.5M12 12L3.5 7.3"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.1"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></symbol>
+  <symbol id="i-check-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7" stroke-width="2.6"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7" stroke-width="2.6"/></symbol>
+  <symbol id="i-first" viewBox="0 0 24 24"><rect x="5" y="5" width="2.4" height="14" rx="1"/><path d="M19 5.5v13L9.5 12z"/></symbol>
+  <symbol id="i-last" viewBox="0 0 24 24"><path d="M5 5.5v13L14.5 12z"/><rect x="16.6" y="5" width="2.4" height="14" rx="1"/></symbol>
+  <symbol id="i-rewind" viewBox="0 0 24 24"><path d="M12 6v12l-8.5-6z"/><path d="M21 6v12l-8.5-6z"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 24 24"><path d="M12 6v12l8.5-6z"/><path d="M3 6v12l8.5-6z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+</svg>
 <header class="top">
   <div class="brand">
     <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -28,9 +52,9 @@
   <section class="stage">
     <div class="toolbar">
       <div class="tb-group">
-        <button id="btnScramble" title="Xáo trộn ngẫu nhiên 22 nước">🎲 Xáo trộn</button>
-        <button class="ghost" id="btnGoInput" title="Nhập màu khối Rubik thật của bạn">✎ Nhập màu</button>
-        <button class="ghost" id="btnReset" title="Đưa khối về trạng thái đã giải">↺ Khối mới</button>
+        <button id="btnScramble" title="Xáo trộn ngẫu nhiên 22 nước"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg>Xáo trộn</button>
+        <button class="ghost" id="btnGoInput" title="Nhập màu khối Rubik thật của bạn"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Nhập màu</button>
+        <button class="ghost" id="btnReset" title="Đặt lại: đưa khối về trạng thái đã giải"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Đặt lại</button>
       </div>
       <div class="tb-group method">
         <span class="tb-label">Giải bằng</span>
@@ -39,7 +63,7 @@
           <button data-method="cfop" title="Cross → F2L → OLL → PLL – ít nước hơn">CFOP <small>nâng cao</small></button>
         </div>
       </div>
-      <button class="primary" id="btnSolve">✨ Giải</button>
+      <button class="primary" id="btnSolve"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>Giải</button>
     </div>
 
     <div class="viewport" id="viewport">
@@ -50,7 +74,7 @@
       <div class="canvas-wrap" id="canvasWrap">
         <div class="view-tools">
           <label class="chk"><input type="checkbox" id="optLabels" checked /> Tên mặt</label>
-          <button class="ghost sm" id="btnResetView" title="Đưa góc nhìn về mặc định">↺ Góc nhìn</button>
+          <button class="ghost sm" id="btnResetView" title="Đưa góc nhìn về mặc định"><svg class="ic" aria-hidden="true"><use href="#i-focus"/></svg>Góc nhìn</button>
         </div>
         <div class="drag-tip">Kéo chuột để xoay góc nhìn · cuộn để phóng to</div>
       </div>
@@ -65,14 +89,20 @@
         </div>
       </div>
       <div class="btn-row">
-        <div class="ctrls">
-          <button class="ctl" id="btnStart" title="Về đầu"><span>⏮</span><small>Đầu</small></button>
-          <button class="ctl" id="btnPrevStep" title="Về đầu bước này / bước trước"><span>⏪</span><small>Bước trước</small></button>
-          <button class="ctl" id="btnPrev" title="Lùi 1 nước (←)"><span>◀</span><small>Lùi</small></button>
-          <button class="ctl play" id="btnPlay" title="Chạy / Dừng (Space)"><span id="playIcon">▶</span><small id="playText">Chạy</small></button>
-          <button class="ctl" id="btnNext" title="Tiến 1 nước (→)"><span>▶</span><small>Tiến</small></button>
-          <button class="ctl" id="btnNextStep" title="Chạy hết bước hiện tại rồi dừng"><span>⏩</span><small>Hết bước</small></button>
-          <button class="ctl" id="btnEnd" title="Tới cuối"><span>⏭</span><small>Cuối</small></button>
+        <div class="ctrls" role="group" aria-label="Điều khiển phát">
+          <div class="ctl-grp">
+            <button class="ctl sec" id="btnStart" title="Về đầu lời giải"><svg class="ic solid" aria-hidden="true"><use href="#i-first"/></svg><small>Về đầu</small></button>
+            <button class="ctl sec" id="btnPrevStep" title="Về đầu bước này, bấm lần nữa để về bước trước"><svg class="ic solid" aria-hidden="true"><use href="#i-rewind"/></svg><small>Bước trước</small></button>
+          </div>
+          <div class="ctl-grp">
+            <button class="ctl" id="btnPrev" title="Lùi 1 nước (←)"><svg class="ic" aria-hidden="true"><use href="#i-chev-left"/></svg><small>Lùi</small></button>
+            <button class="ctl play" id="btnPlay" title="Chạy / Dừng (Space)"><span id="playIcon"><svg class="ic solid" aria-hidden="true"><use href="#i-play"/></svg></span><small id="playText">Chạy</small></button>
+            <button class="ctl" id="btnNext" title="Tiến 1 nước (→)"><svg class="ic" aria-hidden="true"><use href="#i-chev-right"/></svg><small>Tiến</small></button>
+          </div>
+          <div class="ctl-grp">
+            <button class="ctl sec" id="btnNextStep" title="Chạy hết bước hiện tại rồi dừng"><svg class="ic solid" aria-hidden="true"><use href="#i-forward"/></svg><small>Bước sau</small></button>
+            <button class="ctl sec" id="btnEnd" title="Tới cuối lời giải"><svg class="ic solid" aria-hidden="true"><use href="#i-last"/></svg><small>Tới cuối</small></button>
+          </div>
         </div>
       </div>
       <details class="player-more" id="playerMore" open>
@@ -82,18 +112,16 @@
         <div class="speed">
           <div class="speed-top">
             <span>Tốc độ</span>
-            <input type="range" id="speed" min="0.25" max="5" step="0.25" value="1" aria-label="Tốc độ" />
+            <input type="range" id="speed" min="0.25" max="5" step="0.25" value="1" list="speedTicks" aria-label="Tốc độ" />
+            <datalist id="speedTicks"><option value="0.5"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="5"></option></datalist>
             <b id="speedVal">1×</b>
-          </div>
-          <div class="speed-chips" id="speedChips">
-            <button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="1.5">1.5×</button><button data-s="2">2×</button><button data-s="3">3×</button><button data-s="5">5×</button>
           </div>
         </div>
         </div>
       </details>
     </div>
 
-    <details class="manual" open>
+    <details class="manual">
       <summary>Tự xoay để luyện tập <span class="muted">– hoặc bấm phím U R F D L B</span></summary>
       <div class="manual-grid" id="manualGrid"></div>
     </details>
@@ -110,18 +138,31 @@
 
     <!-- ===== TAB LỜI GIẢI ===== -->
     <div class="tab-body active" id="tab-solve" role="tabpanel" aria-labelledby="tabbtn-solve">
-      <div class="card compact">
-        <div class="row">
-          <input type="text" id="scrambleInput" aria-label="Chuỗi xáo trộn" placeholder="Nhập chuỗi xáo trộn, ví dụ: R U R' F2 D' L B2" spellcheck="false" />
-          <button class="ghost" id="btnApplyScramble">Áp dụng</button>
-        </div>
+      <h2 class="sr-only">Lời giải</h2>
+      <div class="scr-block">
+        <details class="scr-more" id="scrMore">
+          <summary>Có sẵn chuỗi xáo trộn? Nhập để áp dụng</summary>
+          <div class="row">
+            <input type="text" id="scrambleInput" aria-label="Chuỗi xáo trộn" placeholder="Ví dụ: R U R' F2 D' L B2" spellcheck="false" />
+            <button class="ghost" id="btnApplyScramble">Áp dụng</button>
+          </div>
+        </details>
         <div class="scramble-out" id="scrambleOut"></div>
         <div class="msg" id="solveMsg" role="status" aria-live="polite"></div>
       </div>
       <div class="empty" id="emptyState">
-        <div class="empty-icon">🧩</div>
-        <h3>Chưa có lời giải</h3>
-        <p>1. Bấm <b>🎲 Xáo trộn</b> hoặc <b>✎ Nhập màu</b> khối thật của bạn.<br>2. Chọn phương pháp <b>Tầng-tầng</b> (dễ) hoặc <b>CFOP</b> (nâng cao).<br>3. Bấm <b>✨ Giải</b> rồi <b>▶ Chạy</b> để xem từng nước.</p>
+        <svg class="ic empty-icon" aria-hidden="true"><use href="#i-cube"/></svg>
+        <h3>Bắt đầu giải</h3>
+        <ol class="empty-steps">
+          <li><b>Chọn khối cần giải</b>
+            <div class="empty-actions">
+              <button data-act="scramble"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg>Xáo trộn ngẫu nhiên</button>
+              <button data-act="input"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Nhập màu khối thật</button>
+            </div>
+          </li>
+          <li><b>Chọn phương pháp</b> ở thanh công cụ: <b>Tầng-tầng</b> (dễ) hoặc <b>CFOP</b> (nâng cao).</li>
+          <li>Bấm <b>Giải</b>, rồi <b>Chạy</b> để xem từng nước.</li>
+        </ol>
       </div>
       <div id="solutionWrap" class="hidden">
         <div class="card summary" id="summary"></div>
@@ -132,6 +173,7 @@
 
     <!-- ===== TAB NHẬP MÀU ===== -->
     <div class="tab-body" id="tab-input" role="tabpanel" aria-labelledby="tabbtn-input">
+      <h2 class="sr-only">Nhập màu</h2>
       <div class="card">
         <h3>Nhập màu khối Rubik thật của bạn</h3>
         <ol class="howto">
@@ -143,10 +185,10 @@
         <div class="net-editor" id="netEditor"></div>
         <div class="counts" id="counts"></div>
         <div class="row wrap">
-          <button class="ghost" id="btnUndo" disabled title="Hoàn tác thao tác trước (Ctrl+Z)">↶ Hoàn tác</button>
+          <button class="ghost" id="btnUndo" disabled title="Hoàn tác thao tác trước (Ctrl+Z)"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Hoàn tác</button>
           <button class="ghost" id="btnClear">Xoá hết (trừ ô tâm)</button>
           <button class="ghost" id="btnFillSolved">Điền trạng thái đã giải</button>
-          <button class="primary" id="btnCheckSolve">Kiểm tra &amp; giải →</button>
+          <button class="primary" id="btnCheckSolve">Kiểm tra &amp; giải<svg class="ic after" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
         </div>
         <div class="msg" id="inputMsg" role="status" aria-live="polite"></div>
         <details class="faces-help" open>
@@ -165,6 +207,7 @@
 
     <!-- ===== TAB CƠ BẢN ===== -->
     <div class="tab-body" id="tab-guide" role="tabpanel" aria-labelledby="tabbtn-guide">
+      <h2 class="sr-only">Cơ bản</h2>
       <div class="card">
         <h3>Ký hiệu nước đi</h3>
         <p class="muted">Mỗi chữ cái là một mặt. Chữ đơn = xoay 1/4 vòng <b>theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó</b>. Dấu phẩy (<code>'</code>) = ngược chiều. Số <code>2</code> = xoay nửa vòng. Mũi tên trong hình cho biết các ô của <b>mặt trước</b> di chuyển thế nào.</p>
@@ -175,6 +218,7 @@
 
     <!-- ===== TAB NÂNG CAO ===== -->
     <div class="tab-body" id="tab-adv" role="tabpanel" aria-labelledby="tabbtn-adv">
+      <h2 class="sr-only">Nâng cao</h2>
       <nav class="subnav" id="advNav">
         <button data-sec="overview" class="on">Tổng quan</button>
         <button data-sec="notation">Ký hiệu</button>

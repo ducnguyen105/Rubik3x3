@@ -41,6 +41,7 @@ js/cube.js            mô hình khối + ký hiệu nước đi + kiểm tra h�
 js/cfop.js            bộ giải CFOP (dùng bảng công thức)
 js/algs_f2l.js        41 trường hợp F2L (máy tạo – xem tools/gen_f2l.mjs)
 js/algs_ll.js         57 OLL, 21 PLL, nhóm, OLL/PLL "2 lần"
+js/icons.js           ic('tên') → chuỗi <svg><use> lấy từ sprite <symbol id="i-…"> ở đầu <body> của index.html (KHÔNG dùng emoji làm icon điều khiển)
 js/render2d.js        hình SVG: khối isometric, mặt trên (OLL/PLL + mũi tên), biểu tượng nước đi, mô tả nước đi
 js/app.js             entry: Three.js, hoạt ảnh, player, tab ①②③, nhập màu
 js/adv.js             tab ④ Nâng cao (render khi mở tab lần đầu)

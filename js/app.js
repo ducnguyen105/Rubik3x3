@@ -346,7 +346,7 @@ function updatePlayer(scroll = false) {
     el.classList.toggle('finished', i < curStep);
   });
   const curPhase = pos < N ? sol.steps[curStep].phase : null;
-  document.querySelectorAll('details.phase').forEach((d) => {
+  document.querySelectorAll('#steps details.phase').forEach((d) => {
     const p = +d.dataset.phase;
     d.classList.toggle('cur', p === curPhase);
     const stepsOf = sol.steps.map((s, i) => [s, i]).filter(([s]) => s.phase === p);
@@ -495,8 +495,8 @@ $('#summary').addEventListener('click', (e) => {
   if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   jumpTo(sol.stepStart[sol.steps.findIndex((s) => s.phase === p)]);
 });
-$('#btnExpandAll').onclick = () => document.querySelectorAll('details.phase').forEach((d) => { d.open = true; });
-$('#btnCollapseAll').onclick = () => document.querySelectorAll('details.phase').forEach((d) => { d.open = false; });
+$('#btnExpandAll').onclick = () => document.querySelectorAll('#steps details.phase').forEach((d) => { d.open = true; });
+$('#btnCollapseAll').onclick = () => document.querySelectorAll('#steps details.phase').forEach((d) => { d.open = false; });
 
 // xoay tay
 $('#manualGrid').innerHTML = ['U', 'D', 'R', 'L', 'F', 'B'].map((f) => `<div class="mg-col" data-face="${f}">
@@ -617,9 +617,11 @@ document.querySelectorAll('.tab').forEach((b) => { b.onclick = () => switchTab(b
 
 // ================= NHẬP MÀU =================
 const PAL = ['w', 'y', 'g', 'b', 'r', 'o'];
+const CLETTER = { w: 'T', y: 'V', g: 'XL', b: 'XD', r: 'Đ', o: 'C' }; // chữ cái trên ô màu, giúp người khó phân biệt đỏ/cam, xanh lá/xanh dương
 function renderPalette() {
   $('#palette').innerHTML = PAL.map((c) => `<div class="swatch-wrap"><button class="swatch ${c === paintColor ? 'active' : ''}" data-c="${c}" style="background:${COLORS[c]}" title="${cn(c)}" aria-label="Màu ${cn(c)}" aria-pressed="${c === paintColor}"></button>${cn(c)}</div>`).join('');
 }
+$('#optLetters').onchange = (e) => $('#netEditor').classList.toggle('letters', e.target.checked);
 $('#palette').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { paintColor = b.dataset.c; renderPalette(); } });
 function refreshEditor() {
   refreshManualDots();
@@ -629,7 +631,7 @@ function refreshEditor() {
   for (const f of FACES) {
     const [gx, gy] = NET_LAYOUT[f];
     html += `<div class="net-face" style="grid-column:${gx + 1};grid-row:${gy + 1}"><span class="flabel">${f} · ${FACE_VI[f]}</span>`;
-    fl[f].forEach((c, i) => { html += `<button class="cell ${i === 4 ? 'center' : ''}" data-f="${f}" data-i="${i}" style="background:${COLORS[c]}" title="${f}${i + 1}" aria-label="Mặt ${FACE_VI[f]}, ô ${i + 1}: ${i === 4 ? 'tâm ' : ''}${cn(c)}"></button>`; });
+    fl[f].forEach((c, i) => { html += `<button class="cell ${i === 4 ? 'center' : ''}" data-f="${f}" data-i="${i}" data-c="${c}" data-l="${CLETTER[c] || '?'}" style="background:${COLORS[c]}" title="${f}${i + 1}" aria-label="Mặt ${FACE_VI[f]}, ô ${i + 1}: ${i === 4 ? 'tâm ' : ''}${cn(c)}"></button>`; });
     html += '</div>';
   }
   $('#netEditor').innerHTML = html;
@@ -689,10 +691,12 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 
 // ================= TAB ③ CƠ BẢN (tầng-tầng) =================
 function renderNotation() {
-  const ms = ['R', "R'", 'L', "L'", 'U', "U'", 'D', "D'", 'F', "F'", 'B', "B'"];
-  $('#notation').innerHTML = ms.map((m) => `<div class="note-item">${moveIconSVG(m, 46)}<b>${m}</b><span>${moveDesc(m)}</span></div>`).join('')
-    + `<div class="note-item">${moveIconSVG('R2', 46)}<b>R2</b><span>Xoay mặt Phải nửa vòng (180°) – chiều nào cũng được.</span></div>
-       <div class="note-item">${moveIconSVG('U2', 46)}<b>U2</b><span>Xoay mặt Trên nửa vòng (180°).</span></div>`;
+  const cell = (m) => `<td><span class="nt-cell" title="${moveDesc(m)}">${moveIconSVG(m, 40)}<b>${m}</b></span></td>`;
+  $('#notation').innerHTML = `<table class="ntbl">
+    <caption class="sr-only">Ký hiệu nước đi: mỗi mặt có ba kiểu xoay</caption>
+    <thead><tr><th scope="col">Mặt</th><th scope="col">Thuận chiều kim đồng hồ</th><th scope="col">Ngược chiều (dấu ')</th><th scope="col">Nửa vòng (số 2)</th></tr></thead>
+    <tbody>${['R', 'L', 'U', 'D', 'F', 'B'].map((f) => `<tr><th scope="row">${f}<span>${FACE_VI[f]}</span></th>${cell(f)}${cell(f + "'")}${cell(f + '2')}</tr>`).join('')}</tbody>
+  </table>`;
 }
 function harvestExamples() {
   const want = {
@@ -726,7 +730,7 @@ const GUIDE = [
     ] },
   { phase: 2, intro: 'Mục tiêu: lắp 4 góc trắng để tầng 1 hoàn chỉnh. Đưa góc lên tầng trên, xoay U cho góc nằm ngay phía trên chỗ của nó (trên-phải-trước), rồi lặp lại R U R\' U\' đến khi góc vào đúng (tối đa 5 lần).',
     algs: [
-      { name: 'Lắp góc ("sexy move")', alg: ALGS.sexy, desc: 'Góc ở trên-phải-trước. Lặp lại công thức 1, 3 hoặc 5 lần tuỳ hướng của màu trắng.', view: 'bottom' },
+      { name: "Lắp góc: lặp R U R' U'", alg: ALGS.sexy, desc: 'Góc ở trên-phải-trước. Lặp lại công thức 1, 3 hoặc 5 lần tuỳ hướng của màu trắng.', view: 'bottom' },
       { name: 'Đẩy góc sai ra khỏi tầng dưới', alg: ALGS.cornerOut, desc: 'Nếu góc nằm sai ở tầng dưới (ở vị trí dưới-phải-trước), làm công thức này để đưa nó lên tầng trên.', view: 'bottom', setup: "R U R' U' R U R' U'" },
     ] },
   { phase: 3, intro: 'Mục tiêu: lắp 4 cạnh tầng giữa. Tìm một cạnh ở tầng trên không có màu vàng, xoay U để màu mặt bên của nó trùng tâm (thành hình chữ T ngược), rồi xem màu trên đỉnh trùng tâm bên phải hay bên trái.',
@@ -759,9 +763,10 @@ function renderGuide() {
   const ex = harvestExamples();
   const colors = METHOD.lbl.colors;
   let html = '';
-  for (const g of GUIDE) {
-    html += `<div class="card"><div class="phase-head" style="margin-top:0"><span class="pn" style="background:${colors[g.phase]}">Bước ${g.phase}</span><h3>${PHASES[g.phase].name}</h3></div>
-      <p class="muted" style="margin:0 0 4px;line-height:1.5">${g.intro}</p>`;
+  GUIDE.forEach((g, gi) => {
+    html += `<details class="phase" ${gi === 0 ? 'open' : ''}>
+      <summary><span class="pn" style="background:${colors[g.phase]}">Bước ${g.phase}</span><h3>${PHASES[g.phase].name}</h3><span class="cnt">${g.algs.length} công thức</span></summary>
+      <p class="phase-goal">${g.intro}</p>`;
     for (const a of g.algs) {
       let state, moves, front = 'F', pic, picType;
       if (a.ex && ex[a.ex]) {
@@ -776,16 +781,20 @@ function renderGuide() {
       }
       const id = demos.length;
       demos.push({ state, moves, title: a.name, desc: a.desc, formula: a.alg, front, pic: picType });
-      html += `<div class="g-alg"><div>${pic}</div><div>
-        <h4>${a.name}</h4><div class="alg">${a.alg}</div>
-        <div class="icons">${tokenize(a.alg).map((m) => chip(m)).join('')}</div>
+      const seq = tokenize(a.alg);
+      html += `<div class="g-alg"><div class="gpic" role="img" aria-label="Hình khối trước khi làm: ${a.name}">${pic}</div><div>
+        <h4>${a.name}</h4>
+        <div class="formula"><div class="lbl">Công thức</div><div class="alg">${a.alg}</div></div>
+        ${seq.length > 1 ? `<div class="moves"><div class="lbl">Các nước xoay</div>${seq.map((m) => chip(m)).join('')}</div>` : ''}
         <p>${a.desc}</p>
-        <button class="sm" data-demo="${id}">▶ Xem hoạt ảnh 3D</button></div></div>`;
+        <div class="cbtns"><button class="ghost" data-demo="${id}">${ic('play', 'solid')}Xem 3D</button></div></div></div>`;
     }
-    html += '</div>';
-  }
+    html += '</details>';
+  });
   $('#guidePhases').innerHTML = html;
 }
+$('#btnGuideExpand').onclick = () => document.querySelectorAll('#tab-guide details.phase').forEach((d) => { d.open = true; });
+$('#btnGuideCollapse').onclick = () => document.querySelectorAll('#tab-guide details.phase').forEach((d) => { d.open = false; });
 $('#guidePhases').addEventListener('click', (e) => {
   const b = e.target.closest('[data-demo]');
   if (b) runDemo(demos[+b.dataset.demo]);

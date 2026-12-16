@@ -28,7 +28,7 @@ function caseCard({ id, name, alg, pic, tags = [], demo }) {
     <div>
       <div class="cname">${name}${tags.map((t) => `<span class="tag ${t.alt ? 'alt' : ''}">${t.text}</span>`).join('')}</div>
       <div class="calg">${alg}</div>
-      <div class="cbtns"><button data-play="${id}">${ic('play', 'solid')}Xem 3D</button><button class="lrn ${on ? 'on' : ''}" data-learn="${id}">${ic(on ? 'check-square' : 'square')}Đã thuộc</button></div>
+      <div class="cbtns"><button class="ghost" data-play="${id}">${ic('play', 'solid')}Xem 3D</button><button class="lrn ${on ? 'on' : ''}" data-learn="${id}">${ic(on ? 'check-square' : 'square')}Đã thuộc</button></div>
     </div></div>`;
 }
 const progress = (prefix, total) => {
@@ -78,7 +78,7 @@ function secNotation() {
 function secLBL() {
   const rows = [
     ['1. Dấu cộng mặt dưới', 'Trực giác', "F2 · U' R' F R", 'Đưa từng cạnh trắng lên trên, xoay U cho trùng tâm, rồi hạ xuống.'],
-    ['2. Góc tầng 1', 'R U R\' U\' (lặp)', "R U R' U' · R U R'", 'Đặt góc ở trên khe, lặp lại "sexy move" 1/3/5 lần.'],
+    ['2. Góc tầng 1', 'R U R\' U\' (lặp)', "R U R' U' · R U R'", 'Đặt góc ở trên khe, lặp lại công thức này 1, 3 hoặc 5 lần.'],
     ['3. Cạnh tầng 2', 'Chèn trái/phải', "U R U' R' U' F' U F · U' L' U L U F U' F'", 'Tạo hình chữ T ngược, chèn về phía tâm cùng màu.'],
     ['4. Dấu cộng vàng', 'OLL đơn giản', "F R U R' U' F'", 'Chấm → chữ L → đường thẳng → dấu cộng.'],
     ['5. Mặt vàng', 'Sune', "R U R' U R U2 R'", 'Đặt góc theo quy tắc, lặp Sune.'],

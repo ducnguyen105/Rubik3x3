@@ -182,7 +182,8 @@
           <li>Cách nhìn từng mặt được ghi bên dưới – làm đúng để không bị xoay nhầm.</li>
         </ol>
         <div class="palette" id="palette"></div>
-        <div class="net-editor" id="netEditor"></div>
+        <label class="chk plain letters-opt"><input type="checkbox" id="optLetters" checked /> Hiện chữ cái trên ô màu (T trắng · V vàng · XL xanh lá · XD xanh dương · Đ đỏ · C cam)</label>
+        <div class="net-editor letters" id="netEditor"></div>
         <div class="counts" id="counts"></div>
         <div class="row wrap">
           <button class="ghost" id="btnUndo" disabled title="Hoàn tác thao tác trước (Ctrl+Z)"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Hoàn tác</button>
@@ -208,11 +209,12 @@
     <!-- ===== TAB CƠ BẢN ===== -->
     <div class="tab-body" id="tab-guide" role="tabpanel" aria-labelledby="tabbtn-guide">
       <h2 class="sr-only">Cơ bản</h2>
-      <div class="card">
-        <h3>Ký hiệu nước đi</h3>
-        <p class="muted">Mỗi chữ cái là một mặt. Chữ đơn = xoay 1/4 vòng <b>theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó</b>. Dấu phẩy (<code>'</code>) = ngược chiều. Số <code>2</code> = xoay nửa vòng. Mũi tên trong hình cho biết các ô của <b>mặt trước</b> di chuyển thế nào.</p>
-        <div class="notation" id="notation"></div>
-      </div>
+      <div class="row end"><button class="ghost sm" id="btnGuideExpand">Mở tất cả</button><button class="ghost sm" id="btnGuideCollapse">Thu gọn</button></div>
+      <details class="phase" open>
+        <summary><h3>Ký hiệu nước đi</h3><span class="cnt">6 mặt × 3 kiểu xoay</span></summary>
+        <p class="phase-goal">Mỗi chữ cái là một mặt. Chữ đơn = xoay 1/4 vòng <b>theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó</b>. Dấu phẩy (<code>'</code>) = ngược chiều. Số <code>2</code> = xoay nửa vòng. Mũi tên trong hình cho biết các ô của <b>mặt trước</b> di chuyển thế nào.</p>
+        <div id="notation"></div>
+      </details>
       <div id="guidePhases"></div>
     </div>
 

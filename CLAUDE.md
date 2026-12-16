@@ -70,5 +70,6 @@ server.js, start-*.{bat,sh}, README.md, package.json
 6. Hoạt ảnh: trạng thái logic (`cube.move`) chỉ cập nhật **sau khi** hoạt ảnh xong; xong thì đưa các khối con về vị trí gốc và tô lại màu (`recolor`). Không để khối con giữ phép quay tích luỹ (sẽ bị lệch do sai số số thực).
 7. Danh tính sticker được giữ qua các nước đi (phần tử thứ i của `cube.st` luôn là cùng một ô màu vật lý). `permArrows()` dựa vào điều này nên không được sắp xếp lại `st`.
 8. Bộ giải phải từ chối khối không giải được bằng `SolveError` với thông điệp tiếng Việt, không được treo (mọi vòng lặp đều có giới hạn `guard`).
-9. Giữ nguyên tab ③ (người dùng yêu cầu). Tab ④ là phần nâng cao, phải dễ hiểu với cả người mới.
+9. **Nội dung** tab ③ (các công thức tầng-tầng và lời giải thích) giữ nguyên; **giao diện** của nó đã được người dùng yêu cầu đồng bộ với tab ①/④ (accordion `details.phase`, thẻ `.g-alg` + nhãn Công thức / Các nước xoay, nút `Xem 3D`). Tab ④ là phần nâng cao, phải dễ hiểu với cả người mới.
+11. Màu vàng (`--accent`) chỉ dành cho "việc cần làm tiếp" (nút Giải/Chạy, nước hiện tại, bước hiện tại); trạng thái đang chọn dùng `--accent2` (xanh). Cỡ chữ lấy từ thang `--fs-*` trong `:root`, không đặt số lẻ.
 10. `localStorage` chỉ dùng cho tiến độ "Đã thuộc" (khoá `rubik-learned-v1`), luôn bọc `try/catch`.

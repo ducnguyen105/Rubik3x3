@@ -35,6 +35,7 @@ python -m http.server 5173          # nếu không có Node
 ```
 index.html            giao diện (4 tab, toolbar, player)
 css/style.css         toàn bộ style (theme tối, biến CSS ở :root)
+css/fonts.css         @font-face cho Be Vietnam Pro (chữ giao diện) và JetBrains Mono (công thức) – file woff2 ở lib/fonts/, giấy phép SIL OFL
 js/package.json       { "type": "module" } – để Node chạy js/*.js dạng ESM mà không cảnh báo (server.js ở gốc vẫn là CommonJS)
 js/cube.js            mô hình khối + ký hiệu nước đi + kiểm tra hợp lệ + bộ giải tầng-tầng
 js/cfop.js            bộ giải CFOP (dùng bảng công thức)
@@ -45,7 +46,7 @@ js/app.js             entry: Three.js, hoạt ảnh, player, tab ①②③, nh�
 js/adv.js             tab ④ Nâng cao (render khi mở tab lần đầu)
 tests/*.test.mjs      test mô hình, 2 bộ giải, bảng công thức
 tools/gen_f2l.mjs     tìm công thức F2L (IDA* với bảng heuristic)
-lib/                  Three.js vendored – KHÔNG sửa
+lib/                  Three.js vendored – KHÔNG sửa; lib/fonts/ là font vendored (kèm LICENSE-*.txt)
 server.js, start-*.{bat,sh}, README.md, package.json
 ```
 

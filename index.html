@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Giải Rubik 3x3 – tầng-tầng & CFOP</title>
+<link rel="stylesheet" href="css/fonts.css" />
 <link rel="stylesheet" href="css/style.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 30 30%27%3E%3Crect width=%2730%27 height=%2730%27 rx=%275%27 fill=%27%23111%27/%3E%3Crect x=%273%27 y=%273%27 width=%277%27 height=%277%27 fill=%27%23ffd31a%27/%3E%3Crect x=%2711.5%27 y=%273%27 width=%277%27 height=%277%27 fill=%27%23d62839%27/%3E%3Crect x=%2720%27 y=%273%27 width=%277%27 height=%277%27 fill=%27%2314a05a%27/%3E%3Crect x=%273%27 y=%2711.5%27 width=%277%27 height=%277%27 fill=%27%231f5fd1%27/%3E%3Crect x=%2711.5%27 y=%2711.5%27 width=%277%27 height=%277%27 fill=%27%23fff%27/%3E%3Crect x=%2720%27 y=%2711.5%27 width=%277%27 height=%277%27 fill=%27%23ff7a1a%27/%3E%3Crect x=%273%27 y=%2720%27 width=%277%27 height=%277%27 fill=%27%2314a05a%27/%3E%3Crect x=%2711.5%27 y=%2720%27 width=%277%27 height=%277%27 fill=%27%23ffd31a%27/%3E%3Crect x=%2720%27 y=%2720%27 width=%277%27 height=%277%27 fill=%27%23d62839%27/%3E%3C/svg%3E" />
 <script type="importmap">
@@ -43,7 +44,7 @@
 
     <div class="viewport" id="viewport">
       <div class="hud" id="hud">
-        <div class="hud-step" id="hudStep"></div>
+        <div class="hud-step" id="hudStep" aria-live="polite"></div>
         <div class="hud-move" id="hudMove"></div>
       </div>
       <div class="view-tools">
@@ -93,22 +94,22 @@
 
   <!-- ================= BẢNG BÊN PHẢI ================= -->
   <aside class="panel">
-    <nav class="tabs">
-      <button class="tab active" data-tab="solve"><b>①</b> Lời giải</button>
-      <button class="tab" data-tab="input"><b>②</b> Nhập màu</button>
-      <button class="tab" data-tab="guide"><b>③</b> Cơ bản</button>
-      <button class="tab" data-tab="adv"><b>④</b> Nâng cao</button>
+    <nav class="tabs" role="tablist" aria-label="Nội dung">
+      <button class="tab active" data-tab="solve" role="tab" id="tabbtn-solve" aria-controls="tab-solve" aria-selected="true"><b>①</b> Lời giải</button>
+      <button class="tab" data-tab="input" role="tab" id="tabbtn-input" aria-controls="tab-input" aria-selected="false"><b>②</b> Nhập màu</button>
+      <button class="tab" data-tab="guide" role="tab" id="tabbtn-guide" aria-controls="tab-guide" aria-selected="false"><b>③</b> Cơ bản</button>
+      <button class="tab" data-tab="adv" role="tab" id="tabbtn-adv" aria-controls="tab-adv" aria-selected="false"><b>④</b> Nâng cao</button>
     </nav>
 
     <!-- ===== TAB LỜI GIẢI ===== -->
-    <div class="tab-body active" id="tab-solve">
+    <div class="tab-body active" id="tab-solve" role="tabpanel" aria-labelledby="tabbtn-solve">
       <div class="card compact">
         <div class="row">
-          <input type="text" id="scrambleInput" placeholder="Nhập chuỗi xáo trộn, ví dụ: R U R' F2 D' L B2" spellcheck="false" />
+          <input type="text" id="scrambleInput" aria-label="Chuỗi xáo trộn" placeholder="Nhập chuỗi xáo trộn, ví dụ: R U R' F2 D' L B2" spellcheck="false" />
           <button class="ghost" id="btnApplyScramble">Áp dụng</button>
         </div>
         <div class="scramble-out" id="scrambleOut"></div>
-        <div class="msg" id="solveMsg"></div>
+        <div class="msg" id="solveMsg" role="status" aria-live="polite"></div>
       </div>
       <div class="empty" id="emptyState">
         <div class="empty-icon">🧩</div>
@@ -123,7 +124,7 @@
     </div>
 
     <!-- ===== TAB NHẬP MÀU ===== -->
-    <div class="tab-body" id="tab-input">
+    <div class="tab-body" id="tab-input" role="tabpanel" aria-labelledby="tabbtn-input">
       <div class="card">
         <h3>Nhập màu khối Rubik thật của bạn</h3>
         <ol class="howto">
@@ -139,7 +140,7 @@
           <button class="ghost" id="btnFillSolved">Điền trạng thái đã giải</button>
           <button class="primary" id="btnCheckSolve">Kiểm tra &amp; giải →</button>
         </div>
-        <div class="msg" id="inputMsg"></div>
+        <div class="msg" id="inputMsg" role="status" aria-live="polite"></div>
         <details class="faces-help" open>
           <summary>Cách nhìn từng mặt khi nhập</summary>
           <ul>
@@ -155,7 +156,7 @@
     </div>
 
     <!-- ===== TAB CƠ BẢN ===== -->
-    <div class="tab-body" id="tab-guide">
+    <div class="tab-body" id="tab-guide" role="tabpanel" aria-labelledby="tabbtn-guide">
       <div class="card">
         <h3>Ký hiệu nước đi</h3>
         <p class="muted">Mỗi chữ cái là một mặt. Chữ đơn = xoay 1/4 vòng <b>theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó</b>. Dấu phẩy (<code>'</code>) = ngược chiều. Số <code>2</code> = xoay nửa vòng. Mũi tên trong hình cho biết các ô của <b>mặt trước</b> di chuyển thế nào.</p>
@@ -165,7 +166,7 @@
     </div>
 
     <!-- ===== TAB NÂNG CAO ===== -->
-    <div class="tab-body" id="tab-adv">
+    <div class="tab-body" id="tab-adv" role="tabpanel" aria-labelledby="tabbtn-adv">
       <nav class="subnav" id="advNav">
         <button data-sec="overview" class="on">Tổng quan</button>
         <button data-sec="notation">Ký hiệu</button>
@@ -181,7 +182,7 @@
   </aside>
 </main>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

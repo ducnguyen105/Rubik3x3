@@ -32,6 +32,8 @@ const viewport = $('#viewport');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.domElement.setAttribute('role', 'img');
+renderer.domElement.setAttribute('aria-label', 'Khối Rubik 3D. Kéo chuột để xoay góc nhìn; dùng các nút bên dưới hoặc phím U R F D L B để xoay lớp.');
 viewport.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -128,6 +130,8 @@ resize();
   requestAnimationFrame(loop);
 })();
 
+// Người dùng bật "giảm chuyển động" trong hệ điều hành → xoay tức thì (vẫn đi từng nước một).
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 function animateMove(m) {
   const run = new Promise((resolve) => {
@@ -138,7 +142,7 @@ function animateMove(m) {
     root.add(pivot);
     const layer = cubies.filter((c) => layers.includes(c.home[ax]));
     layer.forEach((c) => pivot.attach(c.g));
-    const dur = ((turns === 2 ? 520 : 360) * (layers.length === 3 ? 1.15 : 1)) / speed;
+    const dur = reduceMotion.matches ? 1 : ((turns === 2 ? 520 : 360) * (layers.length === 3 ? 1.15 : 1)) / speed;
     const t0 = performance.now();
     function step(now) {
       const t = Math.min(1, (now - t0) / dur);
@@ -168,7 +172,7 @@ function toast(msg) {
 const cn = (c) => COLOR_NAMES[c];
 function setMsg(el, html, kind = '') { el.innerHTML = html; el.className = 'msg ' + kind; }
 export function chip(m, gi, size = 34) {
-  return `<span class="mv" ${gi != null ? `data-gi="${gi}"` : ''} title="${moveDesc(m)}">${moveIconSVG(m, size)}<b>${m}</b></span>`;
+  return `<span class="mv" ${gi != null ? `data-gi="${gi}" tabindex="0" role="button"` : ''} title="${moveDesc(m)}">${moveIconSVG(m, size)}<b>${m}</b></span>`;
 }
 
 // ================= HÌNH MINH HOẠ BƯỚC =================
@@ -490,6 +494,7 @@ async function manualMove(m) {
 $('#manualGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) manualMove(b.dataset.m); });
 
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches?.('.mv[data-gi]')) { e.preventDefault(); e.target.click(); return; }
   if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
   if (k === ' ') { e.preventDefault(); play(); }
@@ -537,7 +542,7 @@ $('#btnGoInput').onclick = () => switchTab('input');
 let advRendered = false;
 function switchTab(t) {
   activeTab = t;
-  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.tab').forEach((b) => { b.classList.toggle('active', b.dataset.tab === t); b.setAttribute('aria-selected', String(b.dataset.tab === t)); });
   document.querySelectorAll('.tab-body').forEach((b) => b.classList.toggle('active', b.id === 'tab-' + t));
   viewport.classList.toggle('painting', t === 'input');
   if (t === 'input') refreshEditor();
@@ -548,7 +553,7 @@ document.querySelectorAll('.tab').forEach((b) => { b.onclick = () => switchTab(b
 // ================= NHẬP MÀU =================
 const PAL = ['w', 'y', 'g', 'b', 'r', 'o'];
 function renderPalette() {
-  $('#palette').innerHTML = PAL.map((c) => `<div class="swatch-wrap"><button class="swatch ${c === paintColor ? 'active' : ''}" data-c="${c}" style="background:${COLORS[c]}" title="${cn(c)}"></button>${cn(c)}</div>`).join('');
+  $('#palette').innerHTML = PAL.map((c) => `<div class="swatch-wrap"><button class="swatch ${c === paintColor ? 'active' : ''}" data-c="${c}" style="background:${COLORS[c]}" title="${cn(c)}" aria-label="Màu ${cn(c)}" aria-pressed="${c === paintColor}"></button>${cn(c)}</div>`).join('');
 }
 $('#palette').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { paintColor = b.dataset.c; renderPalette(); } });
 function refreshEditor() {
@@ -559,7 +564,7 @@ function refreshEditor() {
   for (const f of FACES) {
     const [gx, gy] = NET_LAYOUT[f];
     html += `<div class="net-face" style="grid-column:${gx + 1};grid-row:${gy + 1}"><span class="flabel">${f} · ${FACE_VI[f]}</span>`;
-    fl[f].forEach((c, i) => { html += `<button class="cell ${i === 4 ? 'center' : ''}" data-f="${f}" data-i="${i}" style="background:${COLORS[c]}" title="${f}${i + 1}"></button>`; });
+    fl[f].forEach((c, i) => { html += `<button class="cell ${i === 4 ? 'center' : ''}" data-f="${f}" data-i="${i}" style="background:${COLORS[c]}" title="${f}${i + 1}" aria-label="Mặt ${FACE_VI[f]}, ô ${i + 1}: ${i === 4 ? 'tâm ' : ''}${cn(c)}"></button>`; });
     html += '</div>';
   }
   $('#netEditor').innerHTML = html;

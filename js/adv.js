@@ -66,11 +66,11 @@ function secNotation() {
     ['Lớp giữa (slice)', ['M', 'E', 'S'], '<code>M</code> theo chiều L, <code>E</code> theo chiều D, <code>S</code> theo chiều F. Hay gặp trong PLL (H, Z, U-perm).'],
     ['Xoay cả khối', ['x', 'y', 'z'], 'Không đổi trạng thái khối, chỉ đổi cách cầm: <code>x</code> theo chiều R, <code>y</code> theo chiều U, <code>z</code> theo chiều F.'],
   ];
-  let h = `<div class="adv"><h2>Ký hiệu nâng cao</h2><p>Ngoài 6 mặt U D L R F B (xem tab ③), công thức CFOP còn dùng thêm các ký hiệu dưới đây. Dấu <code>'</code> và số <code>2</code> có ý nghĩa giống hệt. Ô tím = xoay cả khối.</p>`;
+  let h = `<div class="adv"><h2>Ký hiệu nâng cao</h2><p>Ngoài 6 mặt U D L R F B (xem tab <b>Cơ bản</b>), công thức CFOP còn dùng thêm các ký hiệu dưới đây. Dấu <code>'</code> và số <code>2</code> có ý nghĩa giống hệt. Ô tím = xoay cả khối.</p>`;
   for (const [t, ms, note] of groups) {
     h += `<h3>${t}</h3><p>${note}</p><div class="notation-adv">${ms.map((m) => `<div class="note-item">${moveIconSVG(m, 46)}<b>${m}</b><span>${moveDesc(m)}</span></div>`).join('')}</div>`;
   }
-  h += `<h3>Thử ngay</h3><p>Gõ ký hiệu bất kỳ (ví dụ <code>r U R' U' M</code> hoặc <code>x y2</code>) vào ô "chuỗi xáo trộn" ở tab ① rồi bấm Áp dụng – hoặc bấm vào một thẻ công thức bên dưới để xem hoạt ảnh.</p>
+  h += `<h3>Thử ngay</h3><p>Gõ ký hiệu bất kỳ (ví dụ <code>r U R' U' M</code> hoặc <code>x y2</code>) vào ô "chuỗi xáo trộn" ở tab <b>Lời giải</b> rồi bấm Áp dụng – hoặc bấm vào một thẻ công thức bên dưới để xem hoạt ảnh.</p>
   <div class="case-grid">${['r', 'M', 'x', 'y', 'd', 'S'].map((m) => caseCard({ id: 'nt-' + m, name: m, alg: m, pic: moveIconSVG(m, 80), demo: { state: new Cube(), moves: m, desc: moveDesc(m), pic: 'iso-top' } }).replace(/<button class="lrn[^]*?<\/button>/, '')).join('')}</div></div>`;
   return h;
 }
@@ -86,7 +86,7 @@ function secLBL() {
     ['7. Hoán vị cạnh', 'U-perm', "R U' R U R U R U' R' U' R2 · R2 U R U R' U' R' U' R' U R'", 'Mặt hoàn chỉnh ở phía sau.'],
   ];
   return `<div class="adv"><h2>Tầng-tầng – tóm tắt đầy đủ</h2>
-  <p>Bảng tóm tắt toàn bộ phương pháp tầng-tầng. Giải thích chi tiết từng trường hợp kèm hình và hoạt ảnh có trong tab <b>③ Cơ bản</b>.</p>
+  <p>Bảng tóm tắt toàn bộ phương pháp tầng-tầng. Giải thích chi tiết từng trường hợp kèm hình và hoạt ảnh có trong tab <b>Cơ bản</b>.</p>
   <table><tr><th>Bước</th><th>Kỹ thuật</th><th>Công thức</th><th>Ghi nhớ</th></tr>
   ${rows.map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('')}</table>
   <h3>Mẹo để tầng-tầng nhanh hơn</h3>
@@ -193,7 +193,7 @@ function secPLL() {
 function secTips() {
   return `<div class="adv"><h2>Lộ trình học</h2>
   <ol class="road">
-    <li><b>Tầng-tầng thành thạo.</b> Giải được không cần nhìn hướng dẫn, dưới ~2 phút. (tab ③)</li>
+    <li><b>Tầng-tầng thành thạo.</b> Giải được không cần nhìn hướng dẫn, dưới ~2 phút. (tab <b>Cơ bản</b>)</li>
     <li><b>Cross ở mặt dưới.</b> Bỏ thói quen làm dấu cộng ở trên rồi lật xuống.</li>
     <li><b>F2L trực giác.</b> Hiểu tách – ghép – chèn; tra 41 trường hợp khi bí. Đây là bước giúp giảm thời gian nhiều nhất.</li>
     <li><b>OLL 2 lần + PLL 2 lần (4LLL, 16 công thức).</b> Thay cho bước 4–7 của tầng-tầng.</li>

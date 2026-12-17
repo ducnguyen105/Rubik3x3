@@ -100,7 +100,7 @@ Không có HTTP API. Các hàm chính:
 
 ## 5. Những phần đã chốt
 - Hai phương pháp, **mặc định tầng-tầng**; CFOP chọn ở toolbar.
-- Bố cục: toolbar (Xáo trộn · Nhập màu · Đặt lại · Giải bằng [Tầng-tầng|CFOP] · Giải) → khung 3D có HUD → player (7 nút có nhãn, thanh tiến độ tô màu theo giai đoạn, tốc độ trượt 0.25–5× + nút nhanh 0.5/1/1.5/2/3/5×, tự dừng sau mỗi bước) → bàn phím xoay tay. Bảng phải gồm 4 tab: ① Lời giải ② Nhập màu ③ Cơ bản ④ Nâng cao.
+- Bố cục: toolbar (Xáo trộn · Nhập màu · Đặt lại · Giải bằng [Tầng-tầng|CFOP] · Giải) → khung 3D có HUD → player (7 nút có nhãn, thanh tiến độ tô màu theo giai đoạn, tốc độ trượt 0.25–5× + nút nhanh 0.5/1/1.5/2/3/5×, tự dừng sau mỗi bước) → bàn phím xoay tay. Bảng phải gồm 4 tab (nhãn chỉ có chữ, không đánh số): Lời giải · Nhập màu · Cơ bản · Nâng cao.
 - Tab ③ giữ nguyên nội dung tầng-tầng (người dùng yêu cầu).
 - Three.js vendored, chạy offline, không bước build.
 - Cầm khối khi nhập màu: Vàng trên, Xanh lá trước.

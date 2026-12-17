@@ -159,7 +159,7 @@ function animateMove(m) {
     root.add(pivot);
     const layer = cubies.filter((c) => layers.includes(c.home[ax]));
     layer.forEach((c) => pivot.attach(c.g));
-    const dur = ((turns === 2 ? 520 : 360) * (layers.length === 3 ? 1.15 : 1)) / speed;
+    const dur = ((turns === 2 ? 950 : 650) * (layers.length === 3 ? 1.15 : 1)) / speed;
     const t0 = performance.now();
     function step(now) {
       const t = Math.min(1, (now - t0) / dur);
@@ -399,7 +399,7 @@ async function play(untilStepEnd = false) {
   while (playing && pos < sol.flat.length) {
     await next();
     if (pos < sol.flat.length && sol.flat[pos].step !== startStep && (untilStepEnd || pauseEach)) { playing = false; break; }
-    if (playing) await new Promise((r) => setTimeout(r, 70 / speed));
+    if (playing) await new Promise((r) => setTimeout(r, 150 / speed));
   }
   playing = false;
   updatePlayer();

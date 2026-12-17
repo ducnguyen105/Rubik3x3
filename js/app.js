@@ -147,8 +147,8 @@ resize();
   requestAnimationFrame(loop);
 })();
 
-// Người dùng bật "giảm chuyển động" trong hệ điều hành → xoay tức thì (vẫn đi từng nước một).
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Hoạt ảnh xoay lớp là chức năng cốt lõi của app học giải → luôn chạy, kể cả khi hệ điều hành bật "giảm chuyển động"
+// (người dùng muốn nhanh hơn thì chỉnh thanh tốc độ).
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 function animateMove(m) {
   const run = new Promise((resolve) => {
@@ -159,7 +159,7 @@ function animateMove(m) {
     root.add(pivot);
     const layer = cubies.filter((c) => layers.includes(c.home[ax]));
     layer.forEach((c) => pivot.attach(c.g));
-    const dur = reduceMotion.matches ? 1 : ((turns === 2 ? 520 : 360) * (layers.length === 3 ? 1.15 : 1)) / speed;
+    const dur = ((turns === 2 ? 520 : 360) * (layers.length === 3 ? 1.15 : 1)) / speed;
     const t0 = performance.now();
     function step(now) {
       const t = Math.min(1, (now - t0) / dur);
